@@ -159,10 +159,12 @@ export class App implements OnInit {
         this.isLoading = false;
         if (err.status === 400 && err.error?.details) {
           this.errorMessage = `Validation error from API: ${JSON.stringify(err.error.details)}`;
-        } else if (err.status === 0 || err.status === 504) {
+        } else if ([0, 404, 405, 502, 504].includes(err.status)) {
           this.backendOnline = false;
           this.errorMessage =
-            'Clinical inference service is offline. Start the local Flask API at http://127.0.0.1:5000 to run live assessments.';
+            'Clinical inference API is unreachable (received HTTP ' +
+            err.status +
+            '). Ensure Flask (backend/app.py) is running on http://127.0.0.1:5000 and open the UI at http://127.0.0.1:4200.';
         } else {
           this.errorMessage =
             err.error?.error || 'An unexpected error occurred while running the assessment.';
