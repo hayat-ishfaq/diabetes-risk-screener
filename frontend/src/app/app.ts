@@ -24,6 +24,7 @@ export class App implements OnInit {
   backendOnline: boolean | null = null;
   healthInfo: HealthResponse | null = null;
 
+  selectedGroup: string = 'ALL';
   threshold = 0.5;
   predictionResult: PredictionResponse | null = null;
   errorMessage: string | null = null;
@@ -49,6 +50,17 @@ export class App implements OnInit {
     }
 
     this.form = this.fb.group(groupConfig);
+  }
+
+  get visibleGroups(): string[] {
+    if (this.selectedGroup === 'ALL') {
+      return [...this.featureGroups];
+    }
+    return this.featureGroups.filter(g => g === this.selectedGroup);
+  }
+
+  selectGroup(group: string): void {
+    this.selectedGroup = group;
   }
 
   getFeaturesByGroup(group: string): FeatureMetadata[] {
@@ -84,6 +96,7 @@ export class App implements OnInit {
     }
     this.form.reset(defaults);
     this.threshold = 0.5;
+    this.selectedGroup = 'ALL';
     this.predictionResult = null;
     this.errorMessage = null;
     this.cdr.detectChanges();
@@ -105,7 +118,8 @@ export class App implements OnInit {
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorMessage = 'Please correct the invalid input fields before submitting.';
+      this.selectedGroup = 'ALL';
+      this.errorMessage = 'Please review the highlighted clinical fields before running the assessment.';
       this.cdr.detectChanges();
       return;
     }
@@ -148,10 +162,10 @@ export class App implements OnInit {
         } else if (err.status === 0 || err.status === 504) {
           this.backendOnline = false;
           this.errorMessage =
-            'Unable to communicate with the Flask API at http://127.0.0.1:5000. Please ensure the backend is running.';
+            'Clinical inference service is offline. Start the local Flask API at http://127.0.0.1:5000 to run live assessments.';
         } else {
           this.errorMessage =
-            err.error?.error || 'An unexpected error occurred while predicting risk. Please try again.';
+            err.error?.error || 'An unexpected error occurred while running the assessment.';
         }
         this.cdr.detectChanges();
       }
@@ -189,6 +203,12 @@ export class App implements OnInit {
     return 'High';
   }
 
+  get thresholdModeLabel(): string {
+    if (this.threshold < 0.45) return 'High Sensitivity';
+    if (this.threshold > 0.55) return 'High Specificity';
+    return 'Balanced';
+  }
+
   get stageEntries(): Array<{ label: string; pct: number }> {
     const probs = this.predictionResult?.stage_assessment?.probabilities;
     if (!probs) return [];
@@ -206,5 +226,10 @@ export class App implements OnInit {
 
   shapBarWidth(shapValue: number): number {
     return Math.min(100, Math.round((Math.abs(shapValue) / this.maxAbsShap) * 100));
+  }
+
+  formatFeatureName(name: string): string {
+    const match = this.featureSchema.find(f => f.name === name);
+    return match ? match.label : name;
   }
 }
