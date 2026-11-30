@@ -8,3 +8,5 @@ frontend/.angular/
 data/*.csv
 *.csv
 *.log
+*.pkl
+artifacts/
