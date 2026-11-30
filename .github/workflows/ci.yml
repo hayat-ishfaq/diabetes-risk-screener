@@ -27,7 +27,7 @@ jobs:
 
       - name: Run backend structure and API tests
         run: |
-          pytest -v backend/tests
+          python -m pytest -v backend/tests
 
   frontend:
     name: Frontend CI
