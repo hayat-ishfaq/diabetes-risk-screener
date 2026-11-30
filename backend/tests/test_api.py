@@ -2,10 +2,12 @@
 Automated API tests for the Flask backend.
 
 Test Suite:
-1. GET '/health' returns 200 OK and feature count = 28.
-2. POST '/predict' with 'backend/test_payload.json' returns 200 OK and contains 'prediction' and 'probabilities'.
-3. POST '/predict' missing a required key returns 400 Bad Request.
-4. POST '/predict' with invalid non-JSON data returns 400 Bad Request.
+1. GET '/health' returns 200 OK, feature count = 28, and calibration/capability flags.
+2. POST '/predict' with 'backend/test_payload.json' returns 200 OK with calibrated probabilities,
+   SHAP feature contributions, and multiclass stage assessment.
+3. POST '/predict' supports custom decision threshold and rejects invalid thresholds with 400.
+4. POST '/predict' missing a required key returns 400 Bad Request.
+5. POST '/predict' with invalid non-JSON data returns 400 Bad Request.
 """
 
 import os
@@ -33,7 +35,7 @@ def valid_payload():
 
 
 def test_health_endpoint(client):
-    """Test 1: GET '/health' returns 200 OK and feature count = 28."""
+    """Test 1: GET '/health' returns 200 OK, feature count = 28, and capabilities."""
     response = client.get("/health")
     assert response.status_code == 200
     data = response.get_json()
@@ -41,10 +43,14 @@ def test_health_endpoint(client):
     assert data.get("status") == "ok"
     assert data.get("feature_count") == 28
     assert data.get("task") == "classification"
+    assert data.get("calibration_method") == "isotonic"
+    assert data.get("supports_threshold") is True
+    assert data.get("supports_shap") is True
+    assert data.get("supports_multiclass") is True
 
 
 def test_predict_success(client, valid_payload):
-    """Test 2: POST '/predict' with 'backend/test_payload.json' returns 200 OK and contains 'prediction' and 'probabilities'."""
+    """Test 2: POST '/predict' returns calibrated risk, SHAP drivers, and multiclass staging."""
     response = client.post("/predict", json=valid_payload)
     assert response.status_code == 200
     data = response.get_json()
@@ -55,10 +61,37 @@ def test_predict_success(client, valid_payload):
     assert len(data["probabilities"]) == 2
     assert isinstance(data["probabilities"][0], float)
     assert isinstance(data["probabilities"][1], float)
+    assert data.get("threshold") == 0.5
+    assert data.get("calibration", {}).get("method") == "isotonic"
+
+    shap_list = data.get("shap_contributions")
+    assert isinstance(shap_list, list) and len(shap_list) == 8
+    assert {"feature", "shap_value", "direction"}.issubset(shap_list[0].keys())
+
+    stage = data.get("stage_assessment")
+    assert stage is not None
+    assert "predicted_stage" in stage
+    assert len(stage.get("probabilities", {})) == 4
+
+
+def test_predict_custom_threshold(client, valid_payload):
+    """Test 3: Custom threshold overrides default 0.5 cutoff; invalid threshold returns 400."""
+    low_thresh_payload = dict(valid_payload)
+    low_thresh_payload["threshold"] = 0.10
+    resp_low = client.post("/predict", json=low_thresh_payload)
+    assert resp_low.status_code == 200
+    data_low = resp_low.get_json()
+    assert data_low["threshold"] == 0.10
+    assert data_low["prediction"] == int(data_low["probabilities"][1] >= 0.10)
+
+    bad_thresh_payload = dict(valid_payload)
+    bad_thresh_payload["threshold"] = 1.5
+    resp_bad = client.post("/predict", json=bad_thresh_payload)
+    assert resp_bad.status_code == 400
 
 
 def test_predict_missing_key(client, valid_payload):
-    """Test 3: POST '/predict' missing a required key returns 400 Bad Request."""
+    """Test 4: POST '/predict' missing a required key returns 400 Bad Request."""
     bad_payload = valid_payload.copy()
     bad_payload.pop("age", None)
     response = client.post("/predict", json=bad_payload)
@@ -69,11 +102,11 @@ def test_predict_missing_key(client, valid_payload):
 
 
 def test_predict_invalid_non_json(client):
-    """Test 4: POST '/predict' with invalid non-JSON data returns 400 Bad Request."""
+    """Test 5: POST '/predict' with invalid non-JSON data returns 400 Bad Request."""
     response = client.post(
         "/predict",
         data="plain text instead of json",
-        content_type="text/plain"
+        content_type="text/plain",
     )
     assert response.status_code == 400
     data = response.get_json()

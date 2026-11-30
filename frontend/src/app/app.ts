@@ -24,6 +24,7 @@ export class App implements OnInit {
   backendOnline: boolean | null = null;
   healthInfo: HealthResponse | null = null;
 
+  threshold = 0.5;
   predictionResult: PredictionResponse | null = null;
   errorMessage: string | null = null;
 
@@ -82,8 +83,22 @@ export class App implements OnInit {
       defaults[f.name] = f.defaultValue;
     }
     this.form.reset(defaults);
+    this.threshold = 0.5;
     this.predictionResult = null;
     this.errorMessage = null;
+    this.cdr.detectChanges();
+  }
+
+  onThresholdChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    this.threshold = Math.round(value * 100) / 100;
+    if (this.predictionResult?.probabilities) {
+      this.predictionResult = {
+        ...this.predictionResult,
+        threshold: this.threshold,
+        prediction: this.predictionResult.probabilities[1] >= this.threshold ? 1 : 0,
+      };
+    }
     this.cdr.detectChanges();
   }
 
@@ -100,8 +115,9 @@ export class App implements OnInit {
     this.cdr.detectChanges();
 
     const rawValues = this.form.getRawValue();
-    // Ensure numerical fields are cast to appropriate numbers
-    const payload: Record<string, string | number> = {};
+    const payload: Record<string, string | number> = {
+      threshold: this.threshold,
+    };
     for (const f of this.featureSchema) {
       const val = rawValues[f.name];
       if (f.kind === 'number') {
@@ -118,7 +134,6 @@ export class App implements OnInit {
         this.backendOnline = true;
         this.cdr.detectChanges();
 
-        // Smooth scroll to prediction result card
         setTimeout(() => {
           const el = document.getElementById('results-section');
           if (el) {
@@ -172,5 +187,24 @@ export class App implements OnInit {
     if (risk < 30) return 'Low';
     if (risk < 60) return 'Moderate';
     return 'High';
+  }
+
+  get stageEntries(): Array<{ label: string; pct: number }> {
+    const probs = this.predictionResult?.stage_assessment?.probabilities;
+    if (!probs) return [];
+    return Object.entries(probs)
+      .map(([label, p]) => ({ label, pct: Math.round(p * 1000) / 10 }))
+      .sort((a, b) => b.pct - a.pct);
+  }
+
+  get maxAbsShap(): number {
+    const list = this.predictionResult?.shap_contributions;
+    if (!list || list.length === 0) return 1;
+    const maxVal = Math.max(...list.map(s => Math.abs(s.shap_value)));
+    return maxVal > 0 ? maxVal : 1;
+  }
+
+  shapBarWidth(shapValue: number): number {
+    return Math.min(100, Math.round((Math.abs(shapValue) / this.maxAbsShap) * 100));
   }
 }

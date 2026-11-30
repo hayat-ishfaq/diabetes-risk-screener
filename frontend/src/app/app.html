@@ -16,7 +16,7 @@
       <div class="backend-status-pill" [class.online]="backendOnline === true" [class.offline]="backendOnline === false">
         <span class="status-dot"></span>
         <span class="status-label">
-          Backend: {{ backendOnline === true ? 'Online (v1.0)' : backendOnline === false ? 'Offline' : 'Connecting...' }}
+          Backend: {{ backendOnline === true ? 'Online (' + (healthInfo?.model_version || 'v2.0') + ')' : backendOnline === false ? 'Offline' : 'Connecting...' }}
         </span>
       </div>
     </div>
@@ -26,10 +26,10 @@
   <header class="app-header">
     <div class="header-container">
       <div class="brand">
-        <div class="brand-badge">CLINICAL ML PIPELINE</div>
+        <div class="brand-badge">CALIBRATED & EXPLAINABLE CLINICAL ML</div>
         <h1 class="brand-title">Calibrated Diabetes Risk Screener</h1>
         <p class="brand-subtitle">
-          Comprehensive multi-domain screening across 28 demographic, lifestyle, clinical, and glycaemic laboratory biomarkers.
+          Isotonic-calibrated binary screening, 4-stage risk stratification, threshold tuning, and per-patient SHAP explanations across 28 clinical biomarkers.
         </p>
       </div>
 
@@ -64,23 +64,23 @@
       </div>
       <div class="benchmark-divider"></div>
       <div class="benchmark-item">
-        <span class="benchmark-val">100,000</span>
-        <span class="benchmark-label">Calibration Records</span>
-      </div>
-      <div class="benchmark-divider"></div>
-      <div class="benchmark-item">
         <span class="benchmark-val">91.98%</span>
-        <span class="benchmark-label">Baseline Accuracy</span>
+        <span class="benchmark-label">Calibrated Accuracy</span>
       </div>
       <div class="benchmark-divider"></div>
       <div class="benchmark-item">
-        <span class="benchmark-val">92.84%</span>
-        <span class="benchmark-label">Baseline F1 Score</span>
+        <span class="benchmark-val">0.0664</span>
+        <span class="benchmark-label">Brier Score (Isotonic)</span>
       </div>
       <div class="benchmark-divider"></div>
       <div class="benchmark-item">
-        <span class="benchmark-val">Leakage-Safe</span>
-        <span class="benchmark-label">Preprocessing</span>
+        <span class="benchmark-val">0.0066</span>
+        <span class="benchmark-label">ECE (10-Bin)</span>
+      </div>
+      <div class="benchmark-divider"></div>
+      <div class="benchmark-item">
+        <span class="benchmark-val">4 Stages + SHAP</span>
+        <span class="benchmark-label">Explainable Triage</span>
       </div>
     </div>
   </header>
@@ -95,11 +95,21 @@
               {{ riskCategory }} Risk Assessment
             </span>
             <h2 class="result-title">
-              {{ predictionResult.prediction === 1 ? 'High Probability of Diabetes Detected' : 'Negative for Diabetic Risk Indicators' }}
+              {{ predictionResult.prediction === 1 ? 'Positive Risk Flag (Above ' + (threshold * 100).toFixed(0) + '% Cutoff)' : 'Negative Risk Flag (Below ' + (threshold * 100).toFixed(0) + '% Cutoff)' }}
             </h2>
           </div>
-          <div class="result-class-tag">
-            Class {{ predictionResult.prediction }} ({{ predictionResult.task }})
+          <div class="result-meta-tags">
+            <div class="result-class-tag">
+              Class {{ predictionResult.prediction }} · Cutoff {{ threshold.toFixed(2) }}
+            </div>
+            @if (predictionResult.calibration) {
+              <div class="result-cal-tag">
+                {{ predictionResult.calibration.method | titlecase }} Calibrated
+                @if (predictionResult.calibration.brier_score !== null && predictionResult.calibration.brier_score !== undefined) {
+                  (Brier {{ predictionResult.calibration.brier_score.toFixed(4) }})
+                }
+              </div>
+            }
           </div>
         </div>
 
@@ -107,7 +117,7 @@
           <!-- Diabetes Probability Card -->
           <div class="prob-box prob-positive">
             <div class="prob-header">
-              <span class="prob-label">Diabetes Risk (Class 1)</span>
+              <span class="prob-label">Calibrated Diabetes Risk (Class 1)</span>
               <span class="prob-val">{{ riskPercentage }}%</span>
             </div>
             <div class="prob-bar-container">
@@ -125,6 +135,63 @@
               <div class="prob-bar-fill fill-success" [style.width.%]="healthyPercentage"></div>
             </div>
           </div>
+        </div>
+
+        <!-- Multiclass Stage + SHAP Explanations Grid -->
+        <div class="insights-grid">
+          @if (predictionResult.stage_assessment) {
+            <div class="insight-panel">
+              <div class="insight-header">
+                <h3 class="insight-title">Multiclass Risk Staging</h3>
+                <span class="stage-pill">{{ predictionResult.stage_assessment.predicted_stage }}</span>
+              </div>
+              <div class="stage-list">
+                @for (item of stageEntries; track item.label) {
+                  <div class="stage-row">
+                    <div class="stage-row-head">
+                      <span>{{ item.label }}</span>
+                      <span class="stage-pct">{{ item.pct }}%</span>
+                    </div>
+                    <div class="prob-bar-container">
+                      <div class="prob-bar-fill fill-info" [style.width.%]="item.pct"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (predictionResult.shap_contributions && predictionResult.shap_contributions.length > 0) {
+            <div class="insight-panel">
+              <div class="insight-header">
+                <h3 class="insight-title">Top Per-Patient SHAP Drivers</h3>
+                <span class="shap-caption">TreeExplainer</span>
+              </div>
+              <div class="shap-list">
+                @for (item of predictionResult.shap_contributions; track item.feature) {
+                  <div class="shap-row">
+                    <div class="shap-meta">
+                      <span class="shap-feat">{{ item.feature }}</span>
+                      <span class="shap-val" [class.shap-pos]="item.shap_value >= 0" [class.shap-neg]="item.shap_value < 0">
+                        {{ item.shap_value >= 0 ? '+' : '' }}{{ item.shap_value.toFixed(4) }}
+                      </span>
+                    </div>
+                    <div class="shap-bar-track">
+                      <div
+                        class="shap-bar-fill"
+                        [class.shap-fill-pos]="item.shap_value >= 0"
+                        [class.shap-fill-neg]="item.shap_value < 0"
+                        [style.width.%]="shapBarWidth(item.shap_value)"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+              <p class="shap-caveat">
+                Note: On synthetic cohorts, top glycaemic attributions reflect the dataset's label-generation rules rather than independent clinical discovery.
+              </p>
+            </div>
+          }
         </div>
 
         <!-- Clinical Disclaimer -->
@@ -234,6 +301,23 @@
           <span class="summary-text">{{ completedCount }} of 28 features configured</span>
         </div>
 
+        <div class="threshold-control">
+          <label for="threshold-slider" class="threshold-label">
+            Decision Threshold: <strong>{{ threshold.toFixed(2) }}</strong>
+          </label>
+          <input
+            id="threshold-slider"
+            type="range"
+            min="0.25"
+            max="0.75"
+            step="0.05"
+            [value]="threshold"
+            (input)="onThresholdChange($event)"
+            class="threshold-slider"
+          />
+          <span class="threshold-hint">Lower = higher recall / screening sensitivity</span>
+        </div>
+
         <div class="actions-buttons">
           <button
             type="submit"
@@ -249,7 +333,7 @@
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                 <polyline points="22 4 12 14.01 9 11.01"></polyline>
               </svg>
-              <span>Run local prediction</span>
+              <span>Run calibrated prediction</span>
             }
           </button>
         </div>
@@ -259,8 +343,8 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p>Calibrated Diabetes Risk Screener — Powered by Scikit-Learn RandomForestClassifier Pipeline</p>
-      <p class="footer-sub">Standardized preprocessing with categorical one-hot encoding & numerical scaling.</p>
+      <p>Calibrated Diabetes Risk Screener — Isotonic-Calibrated Random Forest + XGBoost Risk Staging + SHAP</p>
+      <p class="footer-sub">Extending Adefuwa et al. (2026) with calibration verification, threshold control, multiclass staging, and statistical rigor.</p>
     </div>
   </footer>
 </div>

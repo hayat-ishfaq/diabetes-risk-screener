@@ -641,3 +641,160 @@
     gap: 16px;
   }
 }
+
+/* 8. Calibration, Threshold, Multiclass Staging & SHAP Additions */
+.result-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.result-cal-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.insight-panel {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.insight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.insight-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.stage-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.shap-caption {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.stage-list,
+.shap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stage-row-head,
+.shap-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.stage-pct {
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.fill-info {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.shap-feat {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+.shap-val {
+  font-family: monospace;
+  font-weight: 700;
+}
+
+.shap-pos {
+  color: #f87171;
+}
+
+.shap-neg {
+  color: #34d399;
+}
+
+.shap-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.shap-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.shap-fill-pos {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.shap-fill-neg {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.shap-caveat {
+  margin: 12px 0 0 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.threshold-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+}
+
+.threshold-label {
+  font-size: 0.84rem;
+  color: #e2e8f0;
+}
+
+.threshold-slider {
+  width: 100%;
+  accent-color: #06b6d4;
+  cursor: pointer;
+}
+
+.threshold-hint {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}

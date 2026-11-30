@@ -25,9 +25,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Run backend structure tests
+      - name: Run backend structure and API tests
         run: |
-          pytest -v backend/tests/test_structure.py
+          pytest -v backend/tests
 
   frontend:
     name: Frontend CI
@@ -46,6 +46,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run Angular unit tests
+        working-directory: frontend
+        run: npm test -- --watch=false
 
       - name: Build Angular application
         working-directory: frontend
