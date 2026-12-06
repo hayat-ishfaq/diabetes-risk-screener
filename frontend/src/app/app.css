@@ -886,6 +886,18 @@
 }
 
 @media (max-width: 720px) {
+  .topbar-inner {
+    padding: 10px 16px;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .topbar-name {
+    white-space: nowrap;
+  }
+  .status-pill {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
   .topbar-scope,
   .topbar-divider {
     display: none;
