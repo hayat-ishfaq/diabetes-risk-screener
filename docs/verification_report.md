@@ -2,7 +2,7 @@
 
 **Branch:** `verification-pass` (from `main` @ `68cb1b3`)  
 **Date:** 2026-12-06  
-**Environment:** Windows (PowerShell), Python `3.13.7`, Node.js `v24.12.0`, npm `11.18.0`
+**Environment:** Windows (PowerShell), Python `3.13.7`, Node.js `v26.14.0` (upgraded from `v24.12.0`), npm `11.18.0`
 
 ---
 
@@ -16,10 +16,10 @@
 | **A4** | **PASS** | Replaced [`docs/screenshot_github_pages_site.png`](screenshot_github_pages_site.png). Assets load with HTTP `200` under `/diabetes-risk-screener/` (`main-TQI4IGTY.js`, `styles-MPZGRDQY.css`). `page.reload()` succeeds cleanly with 0 console errors. Top-right pill shows `Static Demo Mode` when `/api/health` returns 404; clicking `Run Risk Assessment` shows red alert: `Clinical inference API is unreachable (received HTTP 405)...`. |
 | **A5** | **PASS** | Updated [`README.md`](../README.md) Prerequisites & Setup to document the `@angular/cli@22.2.3` Node.js requirement (`^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`) and note that `data/train_diabetes.csv` & `data/test_diabetes.csv` are gitignored. |
 | **B1** | **PASS** | Created `.venv`, installed `backend/requirements.txt`, ran `python -m pytest -v backend/tests` -> `6 passed in 21.42s` ([`docs/evidence/b1_pytest.txt`](evidence/b1_pytest.txt)). Also ran `backend/test_pipeline.py` -> `PASS: local inference` ([`docs/evidence/b1_test_pipeline.txt`](evidence/b1_test_pipeline.txt)). |
-| **B2** | **FAIL** | `npm ci` succeeded (281 packages), but `npm test -- --watch=false` ([`docs/evidence/b2_npm_test.txt`](evidence/b2_npm_test.txt)) and `npm run build` ([`docs/evidence/b2_npm_build.txt`](evidence/b2_npm_build.txt)) failed because installed Node.js is `v24.12.0` while Angular CLI 22.2.3 requires `^22.22.3 \|\| ^24.15.0 \|\| >=26.0.0`. |
-| **B3** | **BLOCKED** | Blocked by **B2**: `npm start` (`ng serve`) requires Node.js `>=24.15.0` (or `^22.22.3` / `>=26.0.0`), whereas `v24.12.0` is installed. |
-| **B4** | **BLOCKED** | Found real borderline test patient in `data/test_diabetes.csv` (`P(diabetes) = 0.5388`, saved to [`docs/evidence/b4_borderline_patient.json`](evidence/b4_borderline_patient.json)); browser threshold-flip test blocked by **B2** (Node.js `v24.12.0`). |
-| **B5** | **BLOCKED** | Blocked by **B2** (Node.js `v24.12.0`). |
+| **B2** | **PASS** | After upgrading Node.js to `v26.14.0`: `npm ci` (281 packages), `npm test -- --watch=false` (`Test Files 1 passed (1)`, `Tests 2 passed (2)`, `3.13s`, [`docs/evidence/b2_npm_test.txt`](evidence/b2_npm_test.txt)), and `npm run build` (`333.56 kB`, `3.783s`, [`docs/evidence/b2_npm_build.txt`](evidence/b2_npm_build.txt)) all succeeded after the `app.css` mobile fix. |
+| **B3** | **PASS** | Started `backend/app.py` and `npm start` (`localhost:4200`). Top-right pill showed `API Connected (2.0-calibrated)`. Clicked `Load Sample Patient` -> `Run Risk Assessment`: rendered **18.1%** diabetes / **81.9%** non-diabetic calibrated probabilities, `Pre-Diabetes` (91.1%) 4-stage assessment, and top 8 SHAP drivers (`HbA1c -0.285`, `Postprandial Glucose -0.113`, etc.). |
+| **B4** | **PASS** | Located real borderline patient in `data/test_diabetes.csv` (`P(diabetes) = 0.5388`, [`docs/evidence/b4_borderline_patient.json`](evidence/b4_borderline_patient.json)). Entered all 28 values in Angular UI: at threshold `0.25`, `POST /api/predict` echoed `"threshold": 0.25`, `"prediction": 1` (`Positive Screening Flag`); at threshold `0.75`, `POST /api/predict` echoed `"threshold": 0.75`, `"prediction": 0` (`Negative Screening Flag`). |
+| **B5** | **PASS** | Empty `age` -> inline `Required field.` + banner; out-of-range `age=999` -> inline `Maximum is 100.` + banner; Flask stopped -> `POST /api/predict` HTTP `502`, pill flipped to `Static Demo Mode`, clear red error banner ([`docs/evidence/b5_backend_stopped.png`](evidence/b5_backend_stopped.png)); mobile `375x812` initially showed navbar overlap ([`docs/evidence/b5_mobile_bug.png`](evidence/b5_mobile_bug.png)), fixed in `frontend/src/app/app.css` and re-verified with zero overlap ([`docs/evidence/b5_mobile_fixed.png`](evidence/b5_mobile_fixed.png)). |
 | **C1** | **PASS** | Appended new section `## 10. Base-paper replication (Adefuwa et al. 2026)` at the end of [`notebooks/DevOps_updated.ipynb`](../notebooks/DevOps_updated.ipynb) (21 original cells untouched, 3 new cells appended -> 24 total). |
 | **C2** | **PASS** | Implemented exact preprocessing (dropped `diabetes_risk_score` & `diabetes_stage`, label-encoded `gender` & `smoking_status`, `OneHotEncoder(drop='first')` -> 38 columns, `MinMaxScaler` on train, `SMOTE(random_state=42)` on train only). Trained `GaussianNB`, `RandomForest`, `XGBoost` (5-fold CV), and Keras `LSTM` (`(n_samples, 38, 1)` tabular-to-sequence reshaping, 2 LSTM layers, dropout 0.3, sigmoid, `EarlyStopping(patience=5)`). |
 | **C3** | **PASS** | Generated comparison table vs Adefuwa et al. (2026) and all 6 pairwise McNemar's tests ([`docs/evidence/c_replication_results.json`](evidence/c_replication_results.json)). |
@@ -39,14 +39,14 @@
 
 ---
 
-## Bugs / Issues Found
+## Bugs / Issues Found & Fixed
 
-1. **Node.js Version Mismatch (`v24.12.0` vs Angular CLI `22.2.3`):**
-   - `frontend/package.json` uses `@angular/cli@^22.2.3`, which enforces `node: '^22.22.3 || ^24.15.0 || >=26.0.0'`.
-   - On this machine, `C:\Program Files\nodejs\node.exe` is `v24.12.0`, causing `ng test`, `ng build`, and `ng serve` to exit immediately with code `1`.
+1. **Mobile Navbar Overlap at `375px` (`frontend/src/app/app.css`):**
+   - At `375x812`, `GlycoCare ML` wrapped and was overlapped (`6.125px`) by `.status-pill` (`API Connected (2.0-calibrated)`).
+   - **Fix:** Updated `@media (max-width: 720px)` in `frontend/src/app/app.css` to add `flex-wrap: wrap`, tighter padding/gaps (`10px 16px`, `8px 12px`), `white-space: nowrap` on `.topbar-name`, and compact `.status-pill` sizing (`0.72rem`, `4px 10px`). Re-verified zero overlap in browser + `npm test` + `npm run build`.
 
 ---
 
 ## Manual Steps Required From User
 
-1. **Upgrade Node.js** to `>=24.15.0` (e.g., Node 24 LTS latest or Node 22.22.3+) so `ng test`, `ng build`, and `ng serve` can run for **B2–B5**.
+None — all checks (**A1–A5**, **B1–B5**, **C1–C5**) are **PASS**.
