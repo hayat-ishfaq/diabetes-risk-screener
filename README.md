@@ -119,6 +119,10 @@ Our methodological extensions are grounded in peer-reviewed ML and clinical lite
 ## 5. Local Execution & Verification Commands
 
 ### Prerequisites & Setup
+* **Python:** `3.12+` (verified on `3.13.7` for backend API and `pytest`)
+* **Node.js:** `^22.22.3 || ^24.15.0 || >=26.0.0` (required by `@angular/cli@22.2.3`; earlier 24.x releases such as `24.12.0` are rejected by Angular CLI)
+* **Dataset (for notebook execution only):** `data/train_diabetes.csv` and `data/test_diabetes.csv` are gitignored and not included in the repository. Backend API inference uses the pre-exported `backend/models/model_bundle.joblib`.
+
 ```bash
 git clone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
 cd diabetes-risk-screener
