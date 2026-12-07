@@ -156,3 +156,35 @@ cd frontend && npm test -- --watch=false && npm run build
 
 > **IMPORTANT MEDICAL NOTICE:**  
 > This software is an experimental academic machine learning prototype and does not provide medical diagnoses, clinical evaluations, or treatment advice. Consult a qualified healthcare professional for medical guidance.
+
+---
+
+## 8. Docker Compose Deployment & Reproducibility
+
+This section is the deployment implementation of the reproducibility and deployment requirement.
+
+```text
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+```
+
+- Angular UI: `http://127.0.0.1:8081/`
+- Nginx `/api` proxy: `http://127.0.0.1:8081/api/health`
+- Compose services: `backend` (Flask) and `frontend` (Nginx-served Angular)
+
+The backend is on the private Compose network at port 5000; it is not published directly to the host. The frontend publishes host port 8081 (8080 was occupied on the team computer). Docker health checks wait for `/health` before the frontend is started as dependent.
+
+Deployment artifacts:
+
+- `backend/Dockerfile`
+- `frontend/Dockerfile`
+- `frontend/nginx.conf`
+- `compose.yml`
+- `.dockerignore`
+- `.github/workflows/ci.yml`
+- `docs/deployment_verification.md`
+
+GitHub Actions runs on push and pull request to `main`: pytest backend tests, Angular tests/build, Compose syntax validation, and backend/frontend Docker image builds.
+
+**Evidence scope:** a successful image build proves that the configured source produces buildable container images in the environment. It does not alone prove model accuracy, clinical validity, production readiness, public deployment, or continuous deployment.

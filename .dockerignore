@@ -1,0 +1,13 @@
+**/.git
+**/.github
+**/.venv
+**/node_modules
+**/dist
+**/.angular
+**/__pycache__
+**/.pytest_cache
+*.csv
+*.log
+*.pkl
+artifacts/
+data/
