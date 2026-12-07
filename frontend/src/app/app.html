@@ -1,379 +1,462 @@
 <div class="app-shell">
-  <!-- Clean Top Clinical Utility Navigation -->
-  <nav class="topbar" aria-label="Platform status">
-    <div class="topbar-inner">
-      <div class="topbar-brand">
-        <span class="medical-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-          </svg>
-        </span>
-        <span class="topbar-name">GlycoCare ML</span>
-        <span class="topbar-divider"></span>
-        <span class="topbar-scope">Clinical Decision Support · Research Prototype</span>
-      </div>
-
-      <div class="topbar-right">
-        <div
-          class="status-pill"
-          [class.online]="backendOnline === true"
-          [class.offline]="backendOnline === false"
-          title="Local Flask API at http://127.0.0.1:5000"
-        >
-          <span class="status-dot"></span>
-          <span>
-            {{ backendOnline === true ? 'API Connected (' + (healthInfo?.model_version || 'v2.0') + ')' : backendOnline === false ? 'Static Demo Mode' : 'Checking API...' }}
+  @if (showLanding) {
+    <div class="landing-page">
+      <nav class="landing-nav">
+        <button type="button" class="landing-brand" (click)="returnToLanding()" aria-label="Return to GlycoCare home">
+          <span class="medical-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
           </span>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Crisp Medical Hero Header -->
-  <header class="clinical-header">
-    <div class="header-inner">
-      <div class="header-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          <span>Isotonic-Calibrated Screening · 4-Stage Stratification</span>
-        </div>
-        <h1 class="page-title">Calibrated Diabetes Risk Screener</h1>
-        <p class="page-subtitle">
-          Assess Type-2 diabetes risk across 28 demographic, lifestyle, vital, and glycaemic biomarkers with verified probability calibration, adjustable decision cutoffs, and patient-level SHAP explanations.
-        </p>
-      </div>
-
-      <div class="header-actions">
-        <button type="button" class="btn btn-secondary" (click)="loadSamplePatient()" id="load-sample-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          Load Sample Patient
+          <span>GlycoCare <strong>ML</strong></span>
         </button>
 
-        <button type="button" class="btn btn-ghost" (click)="resetForm()" id="reset-form-btn">
-          Reset
-        </button>
-      </div>
-    </div>
+        <div class="landing-nav-actions">
+          <button type="button" class="nav-link" (click)="openAbout()">How it works</button>
+          <button type="button" class="nav-link" (click)="enterScreener()">Open assessment</button>
+        </div>
+      </nav>
 
-    <!-- Clean Validation Metrics Bar -->
-    <div class="metrics-bar">
-      <div class="metric-cell">
-        <span class="metric-value">28</span>
-        <span class="metric-label">Clinical Biomarkers</span>
-      </div>
-      <div class="metric-cell">
-        <span class="metric-value">91.98%</span>
-        <span class="metric-label">Validated Accuracy</span>
-      </div>
-      <div class="metric-cell">
-        <span class="metric-value">0.0664</span>
-        <span class="metric-label">Brier Score</span>
-      </div>
-      <div class="metric-cell">
-        <span class="metric-value">0.0066</span>
-        <span class="metric-label">Calibration Error (ECE)</span>
-      </div>
-      <div class="metric-cell">
-        <span class="metric-value">4 Stages</span>
-        <span class="metric-label">Risk Stratification</span>
-      </div>
-    </div>
-  </header>
+      <main class="landing-main">
+        <section class="landing-hero">
+          <div class="landing-copy">
+            <span class="landing-eyebrow"><span></span> Academic clinical decision-support platform</span>
+            <h1>Understand diabetes risk with clarity.</h1>
+            <p class="landing-lead">
+              A calibrated, explainable screening experience that transforms 28 clinical inputs into a transparent probability assessment.
+            </p>
 
-  <main class="workspace">
-    <!-- Clinical Assessment Output Card -->
-    @if (predictionResult) {
-      <section
-        id="results-section"
-        class="report-card"
-        [class.risk-high]="riskCategory === 'High'"
-        [class.risk-moderate]="riskCategory === 'Moderate'"
-        [class.risk-low]="riskCategory === 'Low'"
-      >
-        <div class="report-header">
-          <div class="report-headline">
-            <div class="report-badges">
-              <span
-                class="risk-pill"
-                [class.pill-danger]="riskCategory === 'High'"
-                [class.pill-warning]="riskCategory === 'Moderate'"
-                [class.pill-success]="riskCategory === 'Low'"
-              >
-                {{ riskCategory }} Risk Profile
-              </span>
-              @if (predictionResult.calibration) {
-                <span class="cal-pill">
-                  {{ predictionResult.calibration.method | titlecase }} Calibrated
-                  @if (predictionResult.calibration.brier_score !== null && predictionResult.calibration.brier_score !== undefined) {
-                    · Brier {{ predictionResult.calibration.brier_score.toFixed(4) }}
-                  }
-                </span>
-              }
+            <div class="landing-actions">
+              <button type="button" class="landing-primary" (click)="enterScreener()">
+                Start risk assessment
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </button>
+              <button type="button" class="landing-secondary" (click)="openAbout()">Explore the method</button>
             </div>
-            <h2 class="report-title">
-              {{ predictionResult.prediction === 1 ? 'Positive Screening Flag' : 'Negative Screening Flag' }}
-            </h2>
-            <p class="report-sub">
-              Evaluated at decision threshold <strong>{{ threshold.toFixed(2) }}</strong> ({{ thresholdModeLabel }}).
+
+            <div class="landing-trust">
+              <span><strong>28</strong> biomarkers</span>
+              <span><strong>Isotonic</strong> calibration</span>
+              <span><strong>SHAP</strong> explanations</span>
+            </div>
+          </div>
+
+          <div class="landing-visual" aria-label="Calibrated diabetes risk preview">
+            <div class="visual-glow"></div>
+            <div class="preview-card">
+              <div class="preview-header">
+                <div>
+                  <span class="preview-kicker">Screening report</span>
+                  <h2>Risk assessment</h2>
+                </div>
+                <span class="preview-status"><span></span> Calibrated</span>
+              </div>
+
+              <div class="preview-score">
+                <div class="score-ring">
+                  <div class="score-ring-inner">
+                    <strong>18.1%</strong>
+                    <span>risk</span>
+                  </div>
+                </div>
+                <div class="score-copy">
+                  <span class="score-label">Predicted profile</span>
+                  <h3>Low risk signal</h3>
+                  <p>Based on the sample clinical profile.</p>
+                </div>
+              </div>
+
+              <div class="preview-metrics">
+                <div><span>Risk stage</span><strong>Pre-Diabetes</strong></div>
+                <div><span>Cutoff</span><strong>0.50</strong></div>
+              </div>
+
+              <div class="preview-drivers">
+                <span>Key drivers</span>
+                <div class="preview-driver"><span>HbA1c</span><i class="decrease"></i></div>
+                <div class="preview-driver"><span>Postprandial glucose</span><i class="decrease"></i></div>
+                <div class="preview-driver"><span>Age</span><i class="increase"></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="landing-proof" id="platform-overview">
+          <article>
+            <span class="proof-icon">01</span>
+            <h3>Enter patient biomarkers</h3>
+            <p>Use demographic, lifestyle, clinical, and laboratory measurements.</p>
+          </article>
+          <article>
+            <span class="proof-icon">02</span>
+            <h3>Receive calibrated risk</h3>
+            <p>See probability estimates and change the decision threshold interactively.</p>
+          </article>
+          <article>
+            <span class="proof-icon">03</span>
+            <h3>Review explainable drivers</h3>
+            <p>Inspect SHAP attributions and the predicted multiclass risk stage.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+  } @else {
+    <div class="workspace-shell">
+      <!-- Clean Top Clinical Utility Navigation -->
+      <div class="workspace-return-row">
+        <button type="button" class="workspace-return" (click)="returnToLanding()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>
+          Back to overview
+        </button>
+      </div>
+
+      <!-- Crisp Medical Hero Header -->
+      <header class="clinical-header">
+        <div class="header-inner">
+          <div class="header-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              <span>Isotonic-Calibrated Screening · 4-Stage Stratification</span>
+            </div>
+            <h1 class="page-title">Calibrated Diabetes Risk Screener</h1>
+            <p class="page-subtitle">
+              Assess Type-2 diabetes risk across 28 demographic, lifestyle, vital, and glycaemic biomarkers with verified probability calibration, adjustable decision cutoffs, and patient-level SHAP explanations.
             </p>
           </div>
 
-          <div class="risk-score-callout">
-            <span class="callout-label">Calibrated Risk</span>
-            <span class="callout-number">{{ riskPercentage }}%</span>
-            <span class="callout-complement">{{ healthyPercentage }}% non-diabetic</span>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" (click)="loadSamplePatient()" id="load-sample-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              Load Sample Patient
+            </button>
+
+            <button type="button" class="btn btn-ghost" (click)="resetForm()" id="reset-form-btn">
+              Reset
+            </button>
           </div>
         </div>
 
-        <!-- Primary Binary Risk Meter -->
-        <div class="risk-meter-grid">
-          <div class="meter-box">
-            <div class="meter-head">
-              <span>Diabetes Probability (Class 1)</span>
-              <strong>{{ riskPercentage }}%</strong>
-            </div>
-            <div class="meter-track">
-              <div class="meter-fill fill-risk" [style.width.%]="riskPercentage"></div>
-            </div>
+        <!-- Clean Validation Metrics Bar -->
+        <div class="metrics-bar">
+          <div class="metric-cell">
+            <span class="metric-value">28</span>
+            <span class="metric-label">Clinical Biomarkers</span>
           </div>
-
-          <div class="meter-box">
-            <div class="meter-head">
-              <span>Normoglycaemic Probability (Class 0)</span>
-              <strong>{{ healthyPercentage }}%</strong>
-            </div>
-            <div class="meter-track">
-              <div class="meter-fill fill-safe" [style.width.%]="healthyPercentage"></div>
-            </div>
+          <div class="metric-cell">
+            <span class="metric-value">91.98%</span>
+            <span class="metric-label">Validated Accuracy</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">0.0664</span>
+            <span class="metric-label">Brier Score</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">0.0066</span>
+            <span class="metric-label">Calibration Error (ECE)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">4 Stages</span>
+            <span class="metric-label">Risk Stratification</span>
           </div>
         </div>
+      </header>
 
-        <!-- Secondary Clinical Insights: 4-Stage Stratification + SHAP Drivers -->
-        <div class="insights-grid">
-          @if (predictionResult.stage_assessment) {
-            <div class="panel-card">
-              <div class="panel-head">
-                <div>
-                  <h3 class="panel-title">Multiclass Risk Stage</h3>
-                  <p class="panel-sub">XGBoost clinical stage distribution</p>
-                </div>
-                <span class="stage-badge">{{ predictionResult.stage_assessment.predicted_stage }}</span>
-              </div>
-
-              <div class="stage-rows">
-                @for (item of stageEntries; track item.label) {
-                  <div class="stage-item" [class.stage-active]="item.label === predictionResult.stage_assessment.predicted_stage">
-                    <div class="stage-meta">
-                      <span>{{ item.label }}</span>
-                      <strong>{{ item.pct }}%</strong>
-                    </div>
-                    <div class="meter-track thin">
-                      <div class="meter-fill fill-stage" [style.width.%]="item.pct"></div>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (predictionResult.shap_contributions && predictionResult.shap_contributions.length > 0) {
-            <div class="panel-card">
-              <div class="panel-head">
-                <div>
-                  <h3 class="panel-title">Key Biomarker Drivers</h3>
-                  <p class="panel-sub">Per-patient SHAP attribution</p>
-                </div>
-                <span class="panel-tag">Top 8</span>
-              </div>
-
-              <div class="shap-rows">
-                @for (item of predictionResult.shap_contributions; track item.feature) {
-                  <div class="shap-item">
-                    <div class="shap-top">
-                      <span class="shap-name">
-                        {{ formatFeatureName(item.feature) }}
-                        @if (item.value !== null && item.value !== undefined) {
-                          <span class="shap-input-val">({{ item.value }})</span>
-                        }
-                      </span>
-                      <span class="shap-delta" [class.delta-pos]="item.shap_value >= 0" [class.delta-neg]="item.shap_value < 0">
-                        {{ item.shap_value >= 0 ? '+' : '' }}{{ item.shap_value.toFixed(3) }}
-                      </span>
-                    </div>
-                    <div class="meter-track thin">
-                      <div
-                        class="meter-fill"
-                        [class.fill-risk]="item.shap_value >= 0"
-                        [class.fill-safe]="item.shap_value < 0"
-                        [style.width.%]="shapBarWidth(item.shap_value)"
-                      ></div>
-                    </div>
-                  </div>
-                }
-              </div>
-
-              <p class="clinical-note">
-                On synthetic cohorts, glycaemic attributions reflect the dataset's underlying generative rules rather than independent biological discovery.
-              </p>
-            </div>
-          }
-        </div>
-
-        <div class="report-disclaimer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          <p>{{ predictionResult.disclaimer }}</p>
-        </div>
-      </section>
-    }
-
-    <!-- Error Notice -->
-    @if (errorMessage) {
-      <div class="notice notice-error" role="alert">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
-        </svg>
-        <span>{{ errorMessage }}</span>
-      </div>
-    }
-
-    <!-- Domain Filter Tabs -->
-    <div class="domain-tabs" role="tablist" aria-label="Biomarker domains">
-      <button
-        type="button"
-        class="domain-tab"
-        [class.active]="selectedGroup === 'ALL'"
-        (click)="selectGroup('ALL')"
-      >
-        All Domains <span class="tab-count">28</span>
-      </button>
-      @for (group of featureGroups; track group) {
-        <button
-          type="button"
-          class="domain-tab"
-          [class.active]="selectedGroup === group"
-          (click)="selectGroup(group)"
-        >
-          {{ group }} <span class="tab-count">{{ getFeaturesByGroup(group).length }}</span>
-        </button>
-      }
-    </div>
-
-    <!-- Patient Biomarker Intake Form -->
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="intake-form" id="diabetes-risk-form">
-      <div class="domains-stack">
-        @for (group of visibleGroups; track group) {
-          <section class="domain-card">
-            <div class="domain-header">
-              <h3 class="domain-title">{{ group }}</h3>
-              <span class="domain-meta">{{ getFeaturesByGroup(group).length }} biomarkers</span>
-            </div>
-
-            <div class="fields-grid">
-              @for (feature of getFeaturesByGroup(group); track feature.name) {
-                <div class="field-box" [class.field-invalid]="form.get(feature.name)?.invalid && form.get(feature.name)?.touched">
-                  <div class="field-top">
-                    <label [for]="feature.name" class="field-label">
-                      {{ feature.label }}
-                      @if (feature.required) {
-                        <span class="req" aria-hidden="true">*</span>
+      <main class="workspace">
+        <!-- Clinical Assessment Output Card -->
+        @if (predictionResult) {
+          <section
+            id="results-section"
+            class="report-card"
+            [class.risk-high]="riskCategory === 'High'"
+            [class.risk-moderate]="riskCategory === 'Moderate'"
+            [class.risk-low]="riskCategory === 'Low'"
+          >
+            <div class="report-header">
+              <div class="report-headline">
+                <div class="report-badges">
+                  <span
+                    class="risk-pill"
+                    [class.pill-danger]="riskCategory === 'High'"
+                    [class.pill-warning]="riskCategory === 'Moderate'"
+                    [class.pill-success]="riskCategory === 'Low'"
+                  >
+                    {{ riskCategory }} Risk Profile
+                  </span>
+                  @if (predictionResult.calibration) {
+                    <span class="cal-pill">
+                      {{ predictionResult.calibration.method | titlecase }} Calibrated
+                      @if (predictionResult.calibration.brier_score !== null && predictionResult.calibration.brier_score !== undefined) {
+                        · Brier {{ predictionResult.calibration.brier_score.toFixed(4) }}
                       }
-                    </label>
-                    @if (feature.unit) {
-                      <span class="field-unit">{{ feature.unit }}</span>
+                    </span>
+                  }
+                </div>
+                <h2 class="report-title">
+                  {{ predictionResult.prediction === 1 ? 'Positive Screening Flag' : 'Negative Screening Flag' }}
+                </h2>
+                <p class="report-sub">
+                  Evaluated at decision threshold <strong>{{ threshold.toFixed(2) }}</strong> ({{ thresholdModeLabel }}).
+                </p>
+              </div>
+
+              <div class="risk-score-callout">
+                <span class="callout-label">Calibrated Risk</span>
+                <span class="callout-number">{{ riskPercentage }}%</span>
+                <span class="callout-complement">{{ healthyPercentage }}% non-diabetic</span>
+              </div>
+            </div>
+
+            <!-- Primary Binary Risk Meter -->
+            <div class="risk-meter-grid">
+              <div class="meter-box">
+                <div class="meter-head">
+                  <span>Diabetes Probability (Class 1)</span>
+                  <strong>{{ riskPercentage }}%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill fill-risk" [style.width.%]="riskPercentage"></div>
+                </div>
+              </div>
+
+              <div class="meter-box">
+                <div class="meter-head">
+                  <span>Normoglycaemic Probability (Class 0)</span>
+                  <strong>{{ healthyPercentage }}%</strong>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill fill-safe" [style.width.%]="healthyPercentage"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Secondary Clinical Insights: 4-Stage Stratification + SHAP Drivers -->
+            <div class="insights-grid">
+              @if (predictionResult.stage_assessment) {
+                <div class="panel-card">
+                  <div class="panel-head">
+                    <div>
+                      <h3 class="panel-title">Multiclass Risk Stage</h3>
+                      <p class="panel-sub">XGBoost clinical stage distribution</p>
+                    </div>
+                    <span class="stage-badge">{{ predictionResult.stage_assessment.predicted_stage }}</span>
+                  </div>
+
+                  <div class="stage-rows">
+                    @for (item of stageEntries; track item.label) {
+                      <div class="stage-item" [class.stage-active]="item.label === predictionResult.stage_assessment.predicted_stage">
+                        <div class="stage-meta">
+                          <span>{{ item.label }}</span>
+                          <strong>{{ item.pct }}%</strong>
+                        </div>
+                        <div class="meter-track thin">
+                          <div class="meter-fill fill-stage" [style.width.%]="item.pct"></div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (predictionResult.shap_contributions && predictionResult.shap_contributions.length > 0) {
+                <div class="panel-card">
+                  <div class="panel-head">
+                    <div>
+                      <h3 class="panel-title">Key Biomarker Drivers</h3>
+                      <p class="panel-sub">Per-patient SHAP attribution</p>
+                    </div>
+                    <span class="panel-tag">Top 8</span>
+                  </div>
+
+                  <div class="shap-rows">
+                    @for (item of predictionResult.shap_contributions; track item.feature) {
+                      <div class="shap-item">
+                        <div class="shap-top">
+                          <span class="shap-name">
+                            {{ formatFeatureName(item.feature) }}
+                            @if (item.value !== null && item.value !== undefined) {
+                              <span class="shap-input-val">({{ item.value }})</span>
+                            }
+                          </span>
+                          <span class="shap-delta" [class.delta-pos]="item.shap_value >= 0" [class.delta-neg]="item.shap_value < 0">
+                            {{ item.shap_value >= 0 ? '+' : '' }}{{ item.shap_value.toFixed(3) }}
+                          </span>
+                        </div>
+                        <div class="meter-track thin">
+                          <div
+                            class="meter-fill"
+                            [class.fill-risk]="item.shap_value >= 0"
+                            [class.fill-safe]="item.shap_value < 0"
+                            [style.width.%]="shapBarWidth(item.shap_value)"
+                          ></div>
+                        </div>
+                      </div>
                     }
                   </div>
 
-                  @if (feature.kind === 'select') {
-                    <select [id]="feature.name" [formControlName]="feature.name" class="input-control select-control">
-                      @for (opt of feature.options; track opt.value) {
-                        <option [value]="opt.value">{{ opt.label }}</option>
-                      }
-                    </select>
-                  }
-
-                  @if (feature.kind === 'number') {
-                    <input
-                      type="number"
-                      [id]="feature.name"
-                      [formControlName]="feature.name"
-                      [min]="feature.min ?? null"
-                      [max]="feature.max ?? null"
-                      [step]="feature.step ?? 1"
-                      class="input-control"
-                    />
-                  }
-
-                  @if (form.get(feature.name)?.invalid && form.get(feature.name)?.touched) {
-                    <span class="field-error">
-                      @if (form.get(feature.name)?.hasError('required')) {
-                        Required field.
-                      } @else if (form.get(feature.name)?.hasError('min')) {
-                        Minimum is {{ feature.min }}.
-                      } @else if (form.get(feature.name)?.hasError('max')) {
-                        Maximum is {{ feature.max }}.
-                      }
-                    </span>
-                  } @else if (feature.tooltip) {
-                    <span class="field-hint">{{ feature.tooltip }}</span>
-                  }
+                  <p class="clinical-note">
+                    On synthetic cohorts, glycaemic attributions reflect the dataset's underlying generative rules rather than independent biological discovery.
+                  </p>
                 </div>
               }
             </div>
+
+            <div class="report-disclaimer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <p>{{ predictionResult.disclaimer }}</p>
+            </div>
           </section>
         }
-      </div>
 
-      <!-- Sticky Clinical Action Dock -->
-      <div class="action-dock">
-        <div class="dock-progress">
-          <span class="dock-dot"></span>
-          <span><strong>{{ completedCount }} / 28</strong> biomarkers ready</span>
-        </div>
-
-        <div class="dock-threshold">
-          <div class="threshold-head">
-            <label for="threshold-slider">Decision Cutoff: <strong>{{ threshold.toFixed(2) }}</strong></label>
-            <span class="threshold-mode">{{ thresholdModeLabel }}</span>
+        <!-- Error Notice -->
+        @if (errorMessage) {
+          <div class="notice notice-error" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            <span>{{ errorMessage }}</span>
           </div>
-          <input
-            id="threshold-slider"
-            type="range"
-            min="0.25"
-            max="0.75"
-            step="0.05"
-            [value]="threshold"
-            (input)="onThresholdChange($event)"
-            class="threshold-range"
-          />
+        }
+
+        <!-- Domain Filter Tabs -->
+        <div class="domain-tabs" role="tablist" aria-label="Biomarker domains">
+          <button
+            type="button"
+            class="domain-tab"
+            [class.active]="selectedGroup === 'ALL'"
+            (click)="selectGroup('ALL')"
+          >
+            All Domains <span class="tab-count">28</span>
+          </button>
+          @for (group of featureGroups; track group) {
+            <button
+              type="button"
+              class="domain-tab"
+              [class.active]="selectedGroup === group"
+              (click)="selectGroup(group)"
+            >
+              {{ group }} <span class="tab-count">{{ getFeaturesByGroup(group).length }}</span>
+            </button>
+          }
         </div>
 
-        <button type="submit" class="btn btn-primary" [disabled]="isLoading" id="submit-prediction-btn">
-          @if (isLoading) {
-            <span class="spinner"></span>
-            <span>Evaluating...</span>
-          } @else {
-            <span>Run Risk Assessment</span>
-          }
-        </button>
-      </div>
-    </form>
-  </main>
+        <!-- Patient Biomarker Intake Form -->
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="intake-form" id="diabetes-risk-form">
+          <div class="domains-stack">
+            @for (group of visibleGroups; track group) {
+              <section class="domain-card">
+                <div class="domain-header">
+                  <h3 class="domain-title">{{ group }}</h3>
+                  <span class="domain-meta">{{ getFeaturesByGroup(group).length }} biomarkers</span>
+                </div>
 
-  <footer class="clinical-footer">
-    <div class="footer-inner">
-      <span>Calibrated Diabetes Risk Screener · Academic Clinical Decision Support</span>
-      <span>Isotonic Random Forest · XGBoost Risk Staging · TreeExplainer SHAP</span>
+                <div class="fields-grid">
+                  @for (feature of getFeaturesByGroup(group); track feature.name) {
+                    <div class="field-box" [class.field-invalid]="form.get(feature.name)?.invalid && form.get(feature.name)?.touched">
+                      <div class="field-top">
+                        <label [for]="feature.name" class="field-label">
+                          {{ feature.label }}
+                          @if (feature.required) {
+                            <span class="req" aria-hidden="true">*</span>
+                          }
+                        </label>
+                        @if (feature.unit) {
+                          <span class="field-unit">{{ feature.unit }}</span>
+                        }
+                      </div>
+
+                      @if (feature.kind === 'select') {
+                        <select [id]="feature.name" [formControlName]="feature.name" class="input-control select-control">
+                          @for (opt of feature.options; track opt.value) {
+                            <option [value]="opt.value">{{ opt.label }}</option>
+                          }
+                        </select>
+                      }
+
+                      @if (feature.kind === 'number') {
+                        <input
+                          type="number"
+                          [id]="feature.name"
+                          [formControlName]="feature.name"
+                          [min]="feature.min ?? null"
+                          [max]="feature.max ?? null"
+                          [step]="feature.step ?? 1"
+                          class="input-control"
+                        />
+                      }
+
+                      @if (form.get(feature.name)?.invalid && form.get(feature.name)?.touched) {
+                        <span class="field-error">
+                          @if (form.get(feature.name)?.hasError('required')) {
+                            Required field.
+                          } @else if (form.get(feature.name)?.hasError('min')) {
+                            Minimum is {{ feature.min }}.
+                          } @else if (form.get(feature.name)?.hasError('max')) {
+                            Maximum is {{ feature.max }}.
+                          }
+                        </span>
+                      } @else if (feature.tooltip) {
+                        <span class="field-hint">{{ feature.tooltip }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+
+          <!-- Sticky Clinical Action Dock -->
+          <div class="action-dock">
+            <div class="dock-progress">
+              <span class="dock-dot"></span>
+              <span><strong>{{ completedCount }} / 28</strong> biomarkers ready</span>
+            </div>
+
+            <div class="dock-threshold">
+              <div class="threshold-head">
+                <label for="threshold-slider">Decision Cutoff: <strong>{{ threshold.toFixed(2) }}</strong></label>
+                <span class="threshold-mode">{{ thresholdModeLabel }}</span>
+              </div>
+              <input
+                id="threshold-slider"
+                type="range"
+                min="0.25"
+                max="0.75"
+                step="0.05"
+                [value]="threshold"
+                (input)="onThresholdChange($event)"
+                class="threshold-range"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading" id="submit-prediction-btn">
+              @if (isLoading) {
+                <span class="spinner"></span>
+                <span>Evaluating...</span>
+              } @else {
+                <span>Run Risk Assessment</span>
+              }
+            </button>
+          </div>
+        </form>
+      </main>
+
+      <footer class="clinical-footer">
+        <div class="footer-inner">
+          <span>Calibrated Diabetes Risk Screener · Academic Clinical Decision Support</span>
+          <span>Isotonic Random Forest · XGBoost Risk Staging · TreeExplainer SHAP</span>
+        </div>
+      </footer>
     </div>
-  </footer>
+  }
 </div>

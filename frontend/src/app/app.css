@@ -901,3 +901,85 @@
     position: static;
   }
 }
+
+/* 9. Landing Experience */
+.landing-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at 78% 18%, rgba(45, 212, 191, 0.13), transparent 24%), linear-gradient(145deg, #f8fbfa 0%, #eef7f5 55%, #f7fafc 100%);
+}
+.landing-nav { height: 76px; max-width: 1240px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+.landing-brand { border: 0; background: transparent; display: inline-flex; align-items: center; gap: 10px; color: #16332f; font: 700 1.05rem inherit; cursor: pointer; }
+.landing-brand strong { color: #0f766e; }
+.landing-nav-actions { display: flex; align-items: center; gap: 8px; }
+.nav-link { border: 0; background: transparent; color: #405552; padding: 10px 14px; border-radius: 8px; font: 600 0.86rem inherit; cursor: pointer; }
+.nav-link:last-child { background: #ffffff; border: 1px solid #d8e5e1; box-shadow: 0 4px 16px rgba(31, 78, 69, 0.06); }
+.landing-main { max-width: 1240px; margin: 0 auto; padding: 34px 28px 54px; }
+.landing-hero { min-height: 620px; display: grid; grid-template-columns: 1.08fr 0.92fr; align-items: center; gap: 72px; }
+.landing-copy { max-width: 640px; }
+.landing-eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #477069; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.landing-eyebrow span { width: 28px; height: 2px; background: #14b8a6; }
+.landing-copy h1 { max-width: 620px; margin: 18px 0 20px; color: #102824; font-size: clamp(3.2rem, 6vw, 5.8rem); line-height: 0.98; letter-spacing: -0.065em; font-weight: 730; }
+.landing-lead { max-width: 580px; margin: 0; color: #526b67; font-size: 1.12rem; line-height: 1.75; }
+.landing-actions { display: flex; gap: 12px; margin-top: 32px; }
+.landing-primary, .landing-secondary { min-height: 50px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent; font: 700 0.92rem inherit; cursor: pointer; }
+.landing-primary { display: inline-flex; align-items: center; gap: 10px; background: #0d6f64; color: #ffffff; box-shadow: 0 12px 24px -12px rgba(13, 111, 100, 0.55); }
+.landing-primary:hover { background: #0b6259; }
+.landing-secondary { background: rgba(255, 255, 255, 0.72); color: #31534e; border-color: #d7e4e1; }
+.landing-trust { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 34px; color: #718781; font-size: 0.78rem; }
+.landing-trust strong { color: #2b5049; }
+.landing-visual { position: relative; min-height: 520px; display: grid; place-items: center; }
+.visual-glow { position: absolute; width: 390px; height: 390px; border-radius: 50%; background: rgba(45, 212, 191, 0.14); }
+.preview-card { position: relative; width: min(430px, 100%); padding: 24px; border: 1px solid rgba(181, 205, 198, 0.75); border-radius: 20px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 32px 70px -32px rgba(22, 78, 68, 0.28); transform: rotate(1.5deg); }
+.preview-header, .preview-score, .preview-metrics, .preview-driver { display: flex; align-items: center; }
+.preview-header { justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid #edf3f1; }
+.preview-kicker, .score-label, .preview-metrics span, .preview-drivers > span { display: block; color: #7a918c; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+.preview-header h2 { margin: 3px 0 0; color: #18322d; font-size: 1.05rem; }
+.preview-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: #edf8f5; color: #287064; font-size: 0.72rem; font-weight: 700; }
+.preview-status span { width: 7px; height: 7px; border-radius: 50%; background: #38bda7; }
+.preview-score { gap: 24px; padding: 22px 0; }
+.score-ring { width: 126px; height: 126px; flex: 0 0 126px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#f59e0b 0 18.1%, #edf3f1 18.1% 100%); }
+.score-ring-inner { width: 92px; height: 92px; border-radius: 50%; background: #ffffff; display: grid; align-content: center; text-align: center; }
+.score-ring-inner strong { color: #18322d; font-size: 1.35rem; }
+.score-ring-inner span { color: #81948f; font-size: 0.72rem; }
+.score-copy h3 { margin: 5px 0; color: #18322d; font-size: 1.18rem; }
+.score-copy p { margin: 0; color: #718681; font-size: 0.78rem; }
+.preview-metrics { gap: 10px; padding: 14px 0; border-top: 1px solid #edf3f1; border-bottom: 1px solid #edf3f1; }
+.preview-metrics div { flex: 1; min-width: 0; }
+.preview-metrics strong { display: block; margin-top: 4px; color: #36554f; font-size: 0.82rem; }
+.preview-drivers { display: grid; gap: 8px; padding-top: 16px; }
+.preview-driver { justify-content: space-between; color: #526963; font-size: 0.78rem; }
+.preview-driver i { width: 90px; height: 5px; border-radius: 999px; background: #dce7e4; }
+.preview-driver i.decrease { background: linear-gradient(90deg, #6dc0ad 55%, #dce7e4 55%); }
+.preview-driver i.increase { background: linear-gradient(90deg, #e8a85b 35%, #dce7e4 35%); }
+.landing-proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid #dce9e5; padding-top: 28px; }
+.landing-proof article { display: grid; grid-template-columns: 44px 1fr; column-gap: 12px; padding: 18px; }
+.proof-icon { grid-row: 1 / 3; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #dff2ed; color: #277267; font-size: 0.72rem; font-weight: 800; }
+.landing-proof h3 { margin: 2px 0 5px; color: #25433e; font-size: 0.95rem; }
+.landing-proof p { margin: 0; color: #718680; font-size: 0.82rem; line-height: 1.55; }
+.workspace-shell { min-height: 100vh; background: #f4f7fa; }
+.workspace-return-row { max-width: 1180px; margin: 0 auto; padding: 12px 24px 0; }
+.workspace-return { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #64748b; font: 650 0.78rem inherit; cursor: pointer; }
+
+@media (max-width: 980px) {
+  .landing-hero { grid-template-columns: 1fr; gap: 20px; padding-top: 30px; }
+  .landing-copy { max-width: 760px; }
+  .landing-copy h1 { font-size: clamp(3rem, 10vw, 5rem); }
+  .landing-visual { min-height: 480px; }
+}
+
+@media (max-width: 720px) {
+  .topbar-scope,
+  .topbar-divider {
+    display: none;
+  }
+  .page-title {
+    font-size: 1.55rem;
+  }
+  .risk-score-callout {
+    width: 100%;
+    text-align: left;
+  }
+  .action-dock {
+    position: static;
+  }
+}

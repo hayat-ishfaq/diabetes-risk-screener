@@ -25,6 +25,7 @@ export class App implements OnInit {
   healthInfo: HealthResponse | null = null;
 
   selectedGroup: string = 'ALL';
+  showLanding = true;
   threshold = 0.5;
   predictionResult: PredictionResponse | null = null;
   errorMessage: string | null = null;
@@ -61,6 +62,28 @@ export class App implements OnInit {
 
   selectGroup(group: string): void {
     this.selectedGroup = group;
+  }
+
+  enterScreener(): void {
+    this.showLanding = false;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      document.getElementById('diabetes-risk-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  openAbout(): void {
+    this.showLanding = false;
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      document.getElementById('platform-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  returnToLanding(): void {
+    this.showLanding = true;
+    this.cdr.detectChanges();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   getFeaturesByGroup(group: string): FeatureMetadata[] {
