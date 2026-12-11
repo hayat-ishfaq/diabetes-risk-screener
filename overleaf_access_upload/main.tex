@@ -1,0 +1,234 @@
+\documentclass{ieeeaccess}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{bm}
+\usepackage{booktabs}
+
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\history{}
+\doi{}
+\artnum{}
+
+\title{From Binary Screening to Risk-Staged Diabetes Prediction: Calibration and Subgroup Evaluation}
+
+\author{\uppercase{Muhammad Hayat Ishfaq}\authorrefmark{1}}
+
+\address[1]{Department of Software Engineering, Air University, Islamabad, Pakistan
+(e-mail: 231994@students.au.edu.pk)}
+
+\corresp{Corresponding author: Muhammad Hayat Ishfaq
+(e-mail: 231994@students.au.edu.pk).}
+
+\markboth
+{Ishfaq \headeretal: Calibrated diabetes screening}
+{Ishfaq \headeretal: Calibrated diabetes screening}
+
+\begin{abstract}
+Machine-learning screening systems often report discrimination without establishing whether their probabilities are reliable, how a decision threshold affects screening errors, or whether performance persists in an unseen subgroup. This paper presents an implemented extension of a diabetes-classification pipeline using a 100,000-record synthetic Diabetes Health Indicators cohort. Twenty-eight raw demographic, socioeconomic, lifestyle, clinical, and laboratory features are used, while derived risk and stage fields are excluded from binary-model inputs. A Random Forest with isotonic post-hoc calibration achieved 91.98 percent accuracy, a harmonic-mean score of 92.84 percent, and an area under the receiver operating characteristic curve of 0.9420 on a held-out test set. Calibration reduced the Brier score from 0.0682 to 0.0664 and ten-bin expected calibration error from 0.0273 to 0.0066. A separate four-class stage model and an ethnicity-based subgroup holdout are also evaluated. The results demonstrate an integrated implementation, not clinical validity or a new learning algorithm. Independent, representative clinical validation remains necessary.
+\end{abstract}
+
+\begin{keywords}
+diabetes screening, probability calibration, risk stratification, subgroup evaluation
+\end{keywords}
+
+\titlepgskip=-21pt
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+\PARstart{D}{iabetes} screening models are commonly assessed using measures of discrimination such as accuracy, F1 score, or area under the receiver operating characteristic curve (ROC-AUC). These measures do not, on their own, establish that a predicted probability corresponds to an observed event frequency. Probability reliability matters when a model output is shown as a risk estimate or when a screening threshold is adjusted. A second issue is that a binary outcome can conceal distinct dataset stage labels, while a random test split does not establish performance in an unseen population.
+
+This work extends the diabetes-classification study described by Adefuwa \textit{et al.} \cite{adefuwa}. The project implements a calibrated binary classifier, a separate multiclass stage pipeline, a selectable decision threshold, feature attributions, and an ethnicity-based subgroup holdout. The evaluated data comprise 100,000 synthetic records partitioned into 80,000 training and 20,000 test records. The project is an academic software prototype, not a clinical decision system.
+
+The contributions are deliberately scoped as an applied research extension:
+\begin{itemize}
+  \item A leakage-conscious binary pipeline using 28 raw features, with isotonic calibration fitted on a held-out portion of the training data.
+  \item Assessment of calibration with the Brier score and ten-bin expected calibration error, alongside discrimination metrics and a test-set threshold analysis.
+  \item A separate four-class stage model and an ethnicity-based holdout evaluation using the full raw feature set.
+  \item Integration of the models and per-record SHAP feature attributions in a Flask application programming interface and Angular interface.
+\end{itemize}
+
+The contribution is the implementation and evaluation of this combined workflow relative to the cited baseline, rather than a new calibration method, classifier, or clinical discovery. The paper distinguishes within-dataset synthetic evaluation from external clinical validation.
+
+\section{Related Work}
+The baseline study reports machine-learning classifiers and local explanations for diabetes classification \cite{adefuwa}. More generally, stacked generalization combines predictions from multiple learners \cite{wolpert}, while prior work has compared probability estimation and calibration methods for supervised classifiers \cite{niculescu,platt,zadrozny}. The Brier score evaluates probabilistic predictions \cite{brier}; calibration error measures such as expected calibration error summarize disagreement between predicted confidence and empirical frequency \cite{naeini}. These measures complement, rather than replace, discrimination metrics.
+
+Paired classifier comparisons should account for predictions made on the same observations. McNemar's test is based on discordant paired outcomes \cite{mcnemar}, and Dietterich discusses the limitations of significance tests for classifier comparisons \cite{dietterich}. SHAP provides a game-theoretic framework for feature attribution \cite{lundberg}; LIME is an alternative local explanation approach \cite{ribeiro}. Neither attribution method establishes a causal relationship, and explanations of a synthetic dataset may reflect its generation process rather than biological mechanisms.
+
+\section{Materials and Methods}
+\subsection{Dataset and Prediction Targets}
+% TODO before submission: add the exact dataset record, version, URL, and access date.
+The project uses the synthetic Diabetes Health Indicators cohort documented in the repository. The data are partitioned into a stratified training set of 80,000 records and a held-out test set of 20,000 records. The binary target is \texttt{diagnosed\_diabetes}. The 28 model inputs comprise 22 numerical and six categorical variables spanning demographics, socioeconomic characteristics, lifestyle, clinical history, anthropometry, and laboratory biomarkers.
+
+The derived \texttt{diabetes\_risk\_score} and the \texttt{diabetes\_stage} field are excluded from the binary model inputs. Numerical variables are standardized, and categorical variables are one-hot encoded with unseen categories ignored. The test set is not used to fit the preprocessor, base classifiers, or calibration mapping.
+
+\subsection{Binary Classification and Probability Calibration}
+The deployed binary model is a Random Forest with 250 trees, maximum depth 15, and random seed 42. The 80,000-record training partition is split stratifiably into a base-model fitting subset and a calibration subset, representing 80 and 20 percent of the training partition, respectively. The Random Forest is fitted on the first subset. Isotonic calibration is then fitted using the held-out calibration subset and the frozen base estimator. The resulting pipeline is evaluated on the independent 20,000-record test partition.
+
+For predicted probability $p_i$ and binary outcome $y_i$, the Brier score is
+\begin{equation}
+\mathrm{BS} = \frac{1}{N}\sum_{i=1}^{N}(p_i-y_i)^2.
+\label{eq:brier}
+\end{equation}
+For expected calibration error, predicted probabilities are divided into ten equal-width bins. Let $B_m$ denote the observations in bin $m$, and let $\mathrm{conf}(B_m)$ and $\mathrm{acc}(B_m)$ be the mean predicted probability and observed positive fraction in that bin. Then
+\begin{equation}
+\mathrm{ECE} = \sum_{m=1}^{10}\frac{|B_m|}{N}
+\left|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\right|.
+\label{eq:ece}
+\end{equation}
+The implementation computes these measures on the held-out test set for calibrated and uncalibrated probabilities. ECE depends on binning and should be interpreted as a descriptive estimate, not a population guarantee.
+
+\subsection{Decision Threshold Analysis}
+The deployed API uses a default decision threshold of 0.50 and accepts a user-specified threshold strictly between zero and one. A separate exploratory notebook experiment reports Random Forest test-set operating points at thresholds 0.30, 0.40, 0.50, and 0.60. For threshold $t$, an observation is flagged when $p_i \geq t$. These operating points are descriptive comparisons; no threshold is claimed to be clinically optimal.
+
+\subsection{Four-Class Stage Model}
+A separate XGBoost classifier predicts the dataset's stage labels using the same 28 raw inputs and a separately fitted preprocessing pipeline. The labels \textit{No Diabetes}, \textit{Pre-Diabetes}, and \textit{Type 2} are retained; the sparse \textit{Type 1} and \textit{Gestational} labels are combined into \textit{Other/Rare}. Balanced sample weights are applied during training. This four-class output represents prediction of dataset labels and must not be interpreted as a clinical diagnosis.
+
+\subsection{Demographic Holdout Evaluation}
+For a subgroup holdout experiment, records labelled Asian are excluded from binary-model training and used as a held-out subgroup evaluation. The repository records 9,539 such records in the training partition and 2,326 in the test partition. The experiment retains all 28 raw predictors; it is not a cross-dataset validation and does not establish fairness, transportability, or performance in any real-world population.
+
+\subsection{Explainability and Software Integration}
+The backend computes TreeSHAP attributions from the Random Forest and aggregates one-hot encoded categorical attributions back to their corresponding raw feature names. The API returns up to eight largest absolute per-record attributions, a calibrated binary probability, the thresholded screening flag, and stage-model probabilities. The Angular frontend provides an interface for entering predictors and adjusting the decision threshold. SHAP values explain model output relative to the fitted model and data representation; they are not causal effects. The main software workflow is summarized in Fig.~\ref{fig:workflow}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/ishfa1.png}
+\caption{Implemented model-development and deployment workflow. The production binary model uses a 250-tree Random Forest followed by isotonic calibration, while the stage classifier is trained separately. The test partition is held out from fitting.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{Results}
+\subsection{Binary Test-Set Performance}
+Table~\ref{tab:binary} reports metrics stored with the deployed model bundle. Isotonic calibration reduced both reported probability-error measures relative to the uncalibrated Random Forest. The accuracy and F1 score are for the calibrated pipeline at the default 0.50 threshold. Figure~\ref{fig:calibration} visualizes the same bundle-derived calibration metrics.
+
+\begin{table}[!t]
+\caption{Binary Test-Set Performance of the Deployed Pipeline}
+\label{tab:binary}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Metric & Uncalibrated RF & Isotonic RF \\
+\midrule
+Accuracy & -- & 0.9198 \\
+F1 score & -- & 0.9284 \\
+ROC-AUC & -- & 0.9420 \\
+Brier score & 0.0682 & 0.0664 \\
+ECE (10 bins) & 0.0273 & 0.0066 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/ishfa2.png}
+\caption{Uncalibrated and isotonic-calibrated probability-error metrics on the held-out test set for the deployed model bundle. Lower values are better.}
+\label{fig:calibration}
+\end{figure*}
+
+The available model-bundle metrics do not include the uncalibrated Random Forest's accuracy, F1 score, or ROC-AUC; these cells are therefore not inferred or imputed. Calibration improved the Brier score by 0.0018 and ECE by 0.0207 on this test set. These are point estimates from one split, without confidence intervals.
+
+\subsection{Threshold Operating Points}
+Table~\ref{tab:threshold} and Fig.~\ref{fig:threshold} summarize the separate exploratory Random Forest threshold experiment. The tested lower threshold increased recall from 86.65 to 87.78 percent and increased false positives from 1 to 413. This experiment uses a 300-tree Random Forest from the research notebook, not the 250-tree calibrated production bundle. The result illustrates that threshold selection changes the error trade-off; it does not identify a clinically preferred operating point.
+
+\begin{table*}[!t]
+\caption{Reported Test-Set Threshold Analysis for the Exploratory Random Forest}
+\label{tab:threshold}
+\centering
+\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+Threshold & Accuracy & Precision & Recall & F1 & FN / FP \\
+\midrule
+0.30 & 90.61\% & 96.23\% & 87.78\% & 91.81\% & 1466 / 413 \\
+0.40 & 91.85\% & 99.65\% & 86.72\% & 92.74\% & 1593 / 37 \\
+0.50 & 91.98\% & 99.99\% & 86.65\% & 92.84\% & 1602 / 1 \\
+0.60 & 91.99\% & 100.00\% & 86.65\% & 92.85\% & 1602 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/ishfa3.png}
+\caption{Recall and false-positive counts across the reported exploratory Random Forest thresholds. These operating points are not a clinical threshold recommendation.}
+\label{fig:threshold}
+\end{figure*}
+
+\subsection{Stage and Subgroup Results}
+The deployed four-class stage pipeline achieved 91.49 percent accuracy and 68.54 percent macro-F1 on the test set. Its lower macro-F1 than accuracy indicates that overall accuracy does not capture performance equally across the imbalanced stage labels. The merged \textit{Other/Rare} class is especially sparse: it contains 323 training records and 77 test records, which limits the strength of conclusions for those labels.
+
+In the Asian subgroup holdout, the binary Random Forest achieved 91.75 percent accuracy, 100.00 percent precision, 86.43 percent recall, 92.72 percent F1, 93.75 percent ROC-AUC, and a Brier score of 0.0704 on 2,326 test records. This is an internal subgroup experiment on synthetic data. It does not substitute for external validation or establish equitable clinical performance.
+
+\section{Discussion}
+The results support the limited conclusion that, on this synthetic cohort and split, isotonic calibration improved the reported Brier score and ten-bin ECE while the calibrated model retained strong test-set discrimination. The threshold table makes an operational trade-off visible: the lower threshold produces more positive flags and higher recall, but also more false positives. A threshold selected for screening would require clinical input, prospective validation, and explicit consideration of the consequences of false-negative and false-positive results.
+
+The stage model exposes information that is absent from the binary target, but its performance is affected by the severe imbalance in the stage labels. Grouping rare labels improves the feasibility of a four-class experiment while obscuring distinctions between Type 1 diabetes and gestational diabetes. Neither the stage output nor the binary probability should be used to diagnose an individual.
+
+The implemented contribution is a bundled evaluation and deployment workflow combining calibration, threshold inspection, stage prediction, subgroup holdout, and local explanations. These components are established methods; the project does not introduce a new algorithm. The repository also contains exploratory benchmark comparisons with different model configurations. Because those comparisons are not identical to the deployed bundle evaluation, their metrics and significance tests are not pooled with the production-bundle results reported here.
+
+\subsection{Limitations}
+First, the data are synthetic. High performance may reflect regularities in the data-generation process and cannot be assumed to transfer to patients, healthcare settings, or other datasets. Second, the subgroup experiment is an internal holdout from the same synthetic source and is not external or prospective validation. Third, the calibration metrics are estimates from one test partition and can vary with cohort prevalence and distribution shift. Fourth, the rare stage labels are combined and remain inadequately represented. Fifth, SHAP attributions describe model behavior, not causation or independent biological discovery. Finally, no clinical utility analysis, confidence intervals, prospective study, or threshold optimization based on clinical harms has been established.
+
+\section{Conclusion}
+This paper describes an implemented diabetes-screening research prototype that combines isotonic calibration, threshold analysis, four-class stage prediction, a demographic subgroup holdout, and per-record feature attributions. On a held-out test split of a synthetic 100,000-record cohort, the deployed calibrated Random Forest achieved 91.98 percent accuracy and a 0.9420 ROC-AUC, while its Brier score and ten-bin ECE were lower than those of the corresponding uncalibrated estimator. The findings demonstrate an applied workflow on the documented dataset, not clinical readiness or generalization to real populations. Future work should prioritize transparent dataset provenance, independent representative cohorts, prospective validation, and clinically justified operating thresholds.
+
+\begin{thebibliography}{99}
+
+\bibitem{adefuwa}
+O. H. Adefuwa, O. D. Akinrolabu, and A. O. Ayeni, ``An inclusive diabetes detection system using machine learning and explainable artificial intelligence,'' \emph{Communications on Applied Electronics}, vol. 8, no. 2, pp. 9--21, 2026.
+
+\bibitem{wolpert}
+D. H. Wolpert, ``Stacked generalization,'' \emph{Neural Networks}, vol. 5, no. 2, pp. 241--259, 1992.
+
+\bibitem{niculescu}
+A. Niculescu-Mizil and R. Caruana, ``Predicting good probabilities with supervised learning,'' in \emph{Proc. 22nd Int. Conf. Machine Learning}, 2005, pp. 625--632.
+
+\bibitem{platt}
+J. Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \emph{Advances in Large Margin Classifiers}, 1999, pp. 61--74.
+
+\bibitem{zadrozny}
+B. Zadrozny and C. Elkan, ``Transforming classifier scores into accurate multiclass probability estimates,'' in \emph{Proc. ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2002, pp. 694--699.
+
+\bibitem{brier}
+G. W. Brier, ``Verification of forecasts expressed in terms of probability,'' \emph{Monthly Weather Review}, vol. 78, no. 1, pp. 1--3, 1950.
+
+\bibitem{naeini}
+M. P. Naeini, G. Cooper, and M. Hauskrecht, ``Obtaining well calibrated probabilities using Bayesian binning,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, 2015, pp. 2901--2907.
+
+\bibitem{mcnemar}
+Q. McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \emph{Psychometrika}, vol. 12, no. 2, pp. 153--157, 1947.
+
+\bibitem{dietterich}
+T. G. Dietterich, ``Approximate statistical tests for comparing supervised classification learning algorithms,'' \emph{Neural Computation}, vol. 10, no. 7, pp. 1895--1923, 1998.
+
+\bibitem{ribeiro}
+M. T. Ribeiro, S. Singh, and C. Guestrin, ``Why should I trust you?: Explaining the predictions of any classifier,'' in \emph{Proc. ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 1135--1144.
+
+\bibitem{lundberg}
+S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017, pp. 4765--4774.
+
+\end{thebibliography}
+
+\EOD
+\end{document}
