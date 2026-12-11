@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PredictionService, PredictionResponse, HealthResponse } from './prediction.service';
-import { FEATURE_SCHEMA, FEATURE_GROUPS, FeatureMetadata, SAMPLE_PATIENT_PAYLOAD } from './feature-schema';
+import { FEATURE_SCHEMA, FEATURE_GROUPS, FeatureMetadata, SAMPLE_PATIENT_PAYLOAD, BORDERLINE_PATIENT_PAYLOAD } from './feature-schema';
 
 @Component({
   selector: 'app-root',
@@ -25,13 +25,126 @@ export class App implements OnInit {
   healthInfo: HealthResponse | null = null;
 
   selectedGroup: string = 'ALL';
+  activePreset: 'default' | 'sample' | 'borderline' = 'default';
+  activeView: 'landing' | 'screener' | 'auth' = 'landing';
+  authMode: 'login' | 'signup' = 'login';
+  authForm!: FormGroup;
+  authError: string | null = null;
+  currentUser: { name: string; email: string; role: string } | null = null;
   threshold = 0.5;
   predictionResult: PredictionResponse | null = null;
   errorMessage: string | null = null;
 
   ngOnInit(): void {
     this.initForm();
+    this.initAuthForm();
+    this.restoreSession();
     this.checkBackendHealth();
+  }
+
+  private initAuthForm(): void {
+    this.authForm = this.fb.group({
+      name: [''],
+      role: ['Clinician / Researcher'],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
+
+  private restoreSession(): void {
+    try {
+      const raw = localStorage.getItem('glycocare_session');
+      if (raw) {
+        this.currentUser = JSON.parse(raw);
+      }
+    } catch {
+      this.currentUser = null;
+    }
+  }
+
+  setView(view: 'landing' | 'screener' | 'auth', mode?: 'login' | 'signup'): void {
+    this.activeView = view;
+    if (mode) {
+      this.authMode = mode;
+    }
+    this.authError = null;
+    this.cdr.detectChanges();
+  }
+
+  setAuthMode(mode: 'login' | 'signup'): void {
+    this.authMode = mode;
+    this.authError = null;
+    this.cdr.detectChanges();
+  }
+
+  onAuthSubmit(): void {
+    if (this.authForm.invalid) {
+      this.authForm.markAllAsTouched();
+      this.authError = 'Please enter a valid email and a password of at least 6 characters.';
+      return;
+    }
+
+    const { name, role, email, password } = this.authForm.getRawValue();
+    const cleanEmail = String(email).trim().toLowerCase();
+
+    if (this.authMode === 'signup') {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) {
+        this.authError = 'Please enter your full name to create an account.';
+        return;
+      }
+      const user = { name: cleanName, email: cleanEmail, role: String(role || 'Clinician') };
+      try {
+        localStorage.setItem(`glycocare_user_${cleanEmail}`, JSON.stringify({ ...user, password }));
+        localStorage.setItem('glycocare_session', JSON.stringify(user));
+      } catch {
+        // Ignore storage quota errors in restricted browsers
+      }
+      this.currentUser = user;
+      this.authError = null;
+      this.activeView = 'screener';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    let matchedUser: { name: string; email: string; role: string; password?: string } | null = null;
+    try {
+      const saved = localStorage.getItem(`glycocare_user_${cleanEmail}`);
+      if (saved) {
+        matchedUser = JSON.parse(saved);
+      }
+    } catch {
+      matchedUser = null;
+    }
+
+    if (matchedUser && matchedUser.password !== password) {
+      this.authError = 'Incorrect password for this local demo account.';
+      return;
+    }
+
+    const sessionUser = matchedUser
+      ? { name: matchedUser.name, email: matchedUser.email, role: matchedUser.role }
+      : { name: cleanEmail.split('@')[0], email: cleanEmail, role: 'Clinician / Demo' };
+
+    try {
+      localStorage.setItem('glycocare_session', JSON.stringify(sessionUser));
+    } catch {
+      // Ignore storage errors
+    }
+    this.currentUser = sessionUser;
+    this.authError = null;
+    this.activeView = 'screener';
+    this.cdr.detectChanges();
+  }
+
+  logout(): void {
+    this.currentUser = null;
+    try {
+      localStorage.removeItem('glycocare_session');
+    } catch {
+      // Ignore storage errors
+    }
+    this.cdr.detectChanges();
   }
 
   private initForm(): void {
@@ -85,6 +198,15 @@ export class App implements OnInit {
   loadSamplePatient(): void {
     this.form.patchValue(SAMPLE_PATIENT_PAYLOAD);
     this.form.markAsDirty();
+    this.activePreset = 'sample';
+    this.errorMessage = null;
+    this.cdr.detectChanges();
+  }
+
+  loadBorderlinePatient(): void {
+    this.form.patchValue(BORDERLINE_PATIENT_PAYLOAD);
+    this.form.markAsDirty();
+    this.activePreset = 'borderline';
     this.errorMessage = null;
     this.cdr.detectChanges();
   }
@@ -97,6 +219,7 @@ export class App implements OnInit {
     this.form.reset(defaults);
     this.threshold = 0.5;
     this.selectedGroup = 'ALL';
+    this.activePreset = 'default';
     this.predictionResult = null;
     this.errorMessage = null;
     this.cdr.detectChanges();
@@ -164,7 +287,7 @@ export class App implements OnInit {
           this.errorMessage =
             'Clinical inference API is unreachable (received HTTP ' +
             err.status +
-            '). Ensure Flask (backend/app.py) is running on http://127.0.0.1:5000 and open the UI at http://127.0.0.1:4200.';
+            '). Start Docker Compose or run Flask (backend/app.py) on port 5000, then open http://localhost:4200.';
         } else {
           this.errorMessage =
             err.error?.error || 'An unexpected error occurred while running the assessment.';

@@ -453,3 +453,34 @@ export const SAMPLE_PATIENT_PAYLOAD: Record<string, string | number> = {
   insulin_level: 7.89,
   hba1c: 6.01
 };
+
+export const BORDERLINE_PATIENT_PAYLOAD: Record<string, string | number> = {
+  age: 55,
+  gender: 'Female',
+  ethnicity: 'White',
+  education_level: 'Highschool',
+  income_level: 'Lower-Middle',
+  employment_status: 'Student',
+  smoking_status: 'Never',
+  alcohol_consumption_per_week: 3,
+  physical_activity_minutes_per_week: 75,
+  diet_score: 7.9,
+  sleep_hours_per_day: 4.9,
+  screen_time_hours_per_day: 2.0,
+  family_history_diabetes: 1,
+  hypertension_history: 0,
+  cardiovascular_history: 0,
+  bmi: 28.6,
+  waist_to_hip_ratio: 0.9,
+  systolic_bp: 126,
+  diastolic_bp: 75,
+  heart_rate: 71,
+  cholesterol_total: 241,
+  hdl_cholesterol: 60,
+  ldl_cholesterol: 169,
+  triglycerides: 145,
+  glucose_fasting: 125,
+  glucose_postprandial: 170,
+  insulin_level: 8.44,
+  hba1c: 6.43
+};
