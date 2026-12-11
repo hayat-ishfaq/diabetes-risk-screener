@@ -25,6 +25,9 @@
 | **C3** | **PASS** | Generated comparison table vs Adefuwa et al. (2026) and all 6 pairwise McNemar's tests ([`docs/evidence/c_replication_results.json`](evidence/c_replication_results.json)). |
 | **C4** | **PASS** | Documented all deviations (`drop='first'`, lightweight CV grids, `(n, 38, 1)` reshaping, `SMOTE` + `validation_split=0.1` tail effect on LSTM) and observed gaps in [`notebooks/DevOps_updated.ipynb`](../notebooks/DevOps_updated.ipynb) without adjusting any hyperparameters to close the gap. |
 | **C5** | **PASS** | Created [`notebooks/requirements-notebook.txt`](../notebooks/requirements-notebook.txt) with `tensorflow>=2.16.0`, `imbalanced-learn>=0.12.0`, `statsmodels>=0.14.0`, etc. `backend/requirements.txt` left untouched without TensorFlow. |
+| **D1** | **PASS** | Created [`backend/Dockerfile`](../backend/Dockerfile), [`frontend/Dockerfile`](../frontend/Dockerfile), [`frontend/nginx.conf`](../frontend/nginx.conf), [`.dockerignore`](../.dockerignore), and [`compose.yml`](../compose.yml). Bound [`backend/app.py`](../backend/app.py) to `0.0.0.0`. `docker compose config --quiet` exited `0`. |
+| **D2** | **PASS** | `docker compose up --build -d` built both images and started both services cleanly (`healthy`). Evidence: [`docs/evidence/d_docker_compose_ps.txt`](evidence/d_docker_compose_ps.txt). |
+| **D3** | **PASS** | `GET http://localhost:4200/api/health` and `POST http://localhost:4200/api/predict` through the nginx `/api/` proxy both returned HTTP `200` with calibrated probabilities, 4-stage output, and 8 SHAP drivers. Evidence: [`docs/evidence/d_compose_api_check.txt`](evidence/d_compose_api_check.txt). |
 
 ---
 
@@ -44,6 +47,12 @@
 1. **Mobile Navbar Overlap at `375px` (`frontend/src/app/app.css`):**
    - At `375x812`, `GlycoCare ML` wrapped and was overlapped (`6.125px`) by `.status-pill` (`API Connected (2.0-calibrated)`).
    - **Fix:** Updated `@media (max-width: 720px)` in `frontend/src/app/app.css` to add `flex-wrap: wrap`, tighter padding/gaps (`10px 16px`, `8px 12px`), `white-space: nowrap` on `.topbar-name`, and compact `.status-pill` sizing (`0.72rem`, `4px 10px`). Re-verified zero overlap in browser + `npm test` + `npm run build`.
+2. **Container Binding & OpenMP Runtime (`backend/app.py`, `backend/Dockerfile`):**
+   - `backend/app.py` originally bound to `127.0.0.1`, which is unreachable from the `frontend` nginx container, and `python:3.12-slim` lacks `libgomp1` needed by XGBoost/scikit-learn.
+   - **Fix:** Updated `backend/app.py` to bind to `0.0.0.0` (with configurable `PORT`) and installed `libgomp1` in `backend/Dockerfile`.
+3. **Docker Credential Helper PATH (`docker compose up`):**
+   - Running `docker compose up --build -d` from a pre-existing shell session failed with `exec: "docker-credential-desktop": executable file not found in %PATH%`.
+   - **Fix:** Prepended `C:\Users\M.Hayat\AppData\Local\Programs\DockerDesktop\resources\bin` to `PATH` for the session; build and startup succeeded.
 
 ---
 

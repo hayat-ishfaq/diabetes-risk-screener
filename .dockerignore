@@ -1,0 +1,38 @@
+# Version control & local environments
+.git
+.gitignore
+.github
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+
+# Frontend build artifacts & dependencies (rebuilt inside Docker)
+frontend/node_modules
+frontend/dist
+frontend/.angular
+
+# Secrets & logs
+.env
+.env.*
+*.pem
+*.key
+*.log
+
+# Datasets (keep out of Docker build context)
+data/
+*.csv
+
+# Research artifacts not needed by runtime containers
+notebooks/
+docs/
+figures/
+overleaf_access_upload/
+overleaf_access_upload.zip
+paper_draft.tex
+artifacts/
+
+# Explicitly keep the trained model bundle required by the backend
+!backend/models/
+!backend/models/model_bundle.joblib

@@ -61,3 +61,16 @@ jobs:
           name: frontend-dist
           path: frontend/dist/frontend
           retention-days: 7
+
+  docker:
+    name: Docker & Compose CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build Docker images (no push)
+        run: docker compose build

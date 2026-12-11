@@ -146,6 +146,19 @@ cd frontend && npm start
 cd frontend && npm test -- --watch=false && npm run build
 ```
 
+### Run with Docker Compose
+```bash
+# Validate Compose configuration
+docker compose config --quiet
+
+# Build and start both containers (backend on :5000, frontend proxy on :4200)
+docker compose up --build -d
+docker compose ps
+
+# Verify proxied API health check
+curl http://localhost:4200/api/health
+```
+
 ---
 
 ## 6. Screenshot Evidence (`docs/`)
