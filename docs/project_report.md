@@ -20,7 +20,8 @@ Status key: **Done** is verified; **Written** exists but has not been run; **Ope
 - Angular authenticates through PHP sessions, saves each assessment and shows history and detail views.
 - Verified locally against live PHP and Flask: [22 API checks](evidence/e_php_flask_api_check.txt) and two Playwright browser tests, with a [screenshot](evidence/e_ui_saved_screening_detail.png).
 - [Integration E2E](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214296) is green on GitHub for the full Compose stack. Pages deployment depends on it.
-- **Open:** a forced failure on a test branch showing that deployment is skipped, and saving the run's evidence artifact.
+- Gate proof: a deliberately failing assertion was first missed because `| tee` hid the exit code ([passed in error](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680680030)). With `pipefail` it [fails at the API checks and skips the browser tests](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681119723), and the fixed branch is [green](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681104955). Pages listens only for successful E2E runs on `main`.
+- **Open:** the skipped Pages run itself was not observed (the failure was on a feature branch), and the run's evidence artifact is not yet saved in the repo.
 
 ## Module 4: AWS (open)
 EC2 specification, security group, Docker deployment, external-network test and latency measurements need an AWS account. Nothing here has been measured, and no figures are claimed.
