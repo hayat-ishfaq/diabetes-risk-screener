@@ -6,15 +6,15 @@ Live URL: http://54.252.44.38/ (HTTP, synthetic data only; the instance may be s
 Status key: **Done** is verified; **Written** exists but has not been run; **Open** is not started or needs an external system.
 
 ## Module 1: Git, dataset and CI (done)
-- Branches: `main`, `develop`, `feature/*`; feature to develop: [PR #1](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/1) (merged); release develop to main: [PR #2](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/2) (merged, `main` at `91128fd`).
+- Branches: `main`, `develop`, `feature/*`; feature to develop: [PR #1](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/1) (merged); release develop to main: [PR #2](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/2) (merged, `main` at `91128fd`); final docs and manuscript: [PR #3](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/3) (merged).
 - Dataset and splits are versioned and reproducible: [dataset/README.md](../dataset/README.md). Details: [docs/module1.md](module1.md).
 - Independent pipelines for PHP, Angular and the model, each with path filters and failure isolation: [docs/module1.md](module1.md).
 - Tests: PHPStan and 5 PHPUnit tests, 12 Angular tests, 8 Python tests (all passing locally on 21 December 2026).
 
-## Module 2: Docker (built and passing in CI)
+## Module 2: Docker (done)
 - Three services in [compose.yaml](../compose.yaml): `ml` (Flask), `api` (PHP and Apache with a SQLite volume) and `web` (Nginx and Angular). It has a named bridge network, health checks, startup order, restart policies and `IMAGE_VERSION` tags.
 - Per-service Dockerfiles and ignore files; configuration documented in [.env.example](../.env.example).
-- All three images build and the stack starts in GitHub Actions ([Compose validation](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214219)). **Open:** saved `docker compose ps` and image-tag output and a container-restart persistence check, because Docker is not installed on the development machine.
+- All three images build and the stack starts in GitHub Actions ([Compose validation](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214219)). On the EC2 host the stack was built from `main`; [`docker compose ps`](evidence/aws_compose_ps.txt) shows three healthy services, [image tags](evidence/aws_image_tags.txt) are v1.0.0, and [records survive a restart](evidence/aws_restart_persistence.txt). Not done: a local Docker Desktop run on the development PC.
 
 ## Module 3: Integration (passing in CI; gate proof open)
 - Angular authenticates through PHP sessions, saves each assessment and shows history and detail views.
