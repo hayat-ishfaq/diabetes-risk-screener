@@ -211,7 +211,7 @@ Deployment artifacts:
 | --- | --- | --- |
 | [PHP CI](.github/workflows/backend-ci.yml) | `backend-php/**` | `composer install`, `php -l`, PHPStan, PHPUnit |
 | [Angular CI](.github/workflows/frontend-ci.yml) | `frontend/**` | `npm ci`, lint, typecheck, unit tests, production build |
-| [ML CI](.github/workflows/ml-ci.yml) | `ml-service/**`, `dataset/**` | pytest, split checksums, regression checks |
+| [Research model CI](.github/workflows/ml-ci.yml) | `ml-service/**`, `dataset/**`, `notebooks/**`, baseline evidence | dataset split reproduction, pytest, pipeline check |
 | [Compose validation](.github/workflows/ci.yml) | Dockerfiles, `compose.yaml`, `.env.example` | `docker compose config`, image builds |
 | [Integration E2E](.github/workflows/integration-e2e.yml) | any service, `compose.yaml`, `e2e/**` | full Compose stack, API checks, Playwright, ML-down failure case |
 | [Pages](.github/workflows/pages.yml) | after Integration E2E succeeds on `main` | static site deployment (no PHP API; sign-in needs the Compose stack) |
