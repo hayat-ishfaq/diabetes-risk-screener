@@ -1,0 +1,131 @@
+{
+  "results": {
+    "Naive Bayes": {
+      "best_params": {
+        "var_smoothing": 1e-09
+      },
+      "accuracy": 0.85425,
+      "f1": 0.8741527435997064,
+      "auc_roc": 0.9206398020833333
+    },
+    "Random Forest": {
+      "best_params": {
+        "max_depth": 20,
+        "n_estimators": 200
+      },
+      "accuracy": 0.91975,
+      "f1": 0.9283514128833534,
+      "auc_roc": 0.9411530416666667
+    },
+    "XGBoost": {
+      "best_params": {
+        "learning_rate": 0.1,
+        "max_depth": 4,
+        "n_estimators": 200
+      },
+      "accuracy": 0.9198,
+      "f1": 0.9283928571428571,
+      "auc_roc": 0.943396671875
+    },
+    "LSTM": {
+      "epochs_trained": 25,
+      "accuracy": 0.8766,
+      "f1": 0.8885879378837125,
+      "auc_roc": 0.9301618125000001
+    }
+  },
+  "comparison": [
+    {
+      "Model": "XGBoost",
+      "Rep_Acc": 0.9198,
+      "Paper_Acc": 0.9199,
+      "Diff_Acc": -0.0001,
+      "Rep_F1": 0.9284,
+      "Paper_F1": 0.9285,
+      "Diff_F1": -0.0001,
+      "Rep_AUC": 0.9434,
+      "Paper_AUC": 0.9434,
+      "Diff_AUC": -0.0
+    },
+    {
+      "Model": "Random Forest",
+      "Rep_Acc": 0.9197,
+      "Paper_Acc": 0.9198,
+      "Diff_Acc": -0.0,
+      "Rep_F1": 0.9284,
+      "Paper_F1": 0.9284,
+      "Diff_F1": -0.0,
+      "Rep_AUC": 0.9412,
+      "Paper_AUC": 0.9411,
+      "Diff_AUC": 0.0001
+    },
+    {
+      "Model": "Naive Bayes",
+      "Rep_Acc": 0.8542,
+      "Paper_Acc": 0.8542,
+      "Diff_Acc": 0.0,
+      "Rep_F1": 0.8742,
+      "Paper_F1": 0.8742,
+      "Diff_F1": -0.0,
+      "Rep_AUC": 0.9206,
+      "Paper_AUC": 0.9206,
+      "Diff_AUC": 0.0
+    },
+    {
+      "Model": "LSTM",
+      "Rep_Acc": 0.8766,
+      "Paper_Acc": 0.8638,
+      "Diff_Acc": 0.0128,
+      "Rep_F1": 0.8886,
+      "Paper_F1": 0.8754,
+      "Diff_F1": 0.0132,
+      "Rep_AUC": 0.9302,
+      "Paper_AUC": 0.929,
+      "Diff_AUC": 0.0012
+    }
+  ],
+  "mcnemar": [
+    {
+      "Comparison": "XGBoost vs Random Forest",
+      "A_only_correct": 3,
+      "B_only_correct": 2,
+      "chi2": 0.0,
+      "p_value": 1.0
+    },
+    {
+      "Comparison": "XGBoost vs Naive Bayes",
+      "A_only_correct": 1588,
+      "B_only_correct": 277,
+      "chi2": 920.1609,
+      "p_value": 4.0657994812345606e-202
+    },
+    {
+      "Comparison": "XGBoost vs LSTM",
+      "A_only_correct": 944,
+      "B_only_correct": 80,
+      "chi2": 727.3135,
+      "p_value": 3.4385030892056696e-160
+    },
+    {
+      "Comparison": "Random Forest vs Naive Bayes",
+      "A_only_correct": 1587,
+      "B_only_correct": 277,
+      "chi2": 919.2495,
+      "p_value": 6.41604576173998e-202
+    },
+    {
+      "Comparison": "Random Forest vs LSTM",
+      "A_only_correct": 941,
+      "B_only_correct": 78,
+      "chi2": 729.1894,
+      "p_value": 1.3441870006833807e-160
+    },
+    {
+      "Comparison": "Naive Bayes vs LSTM",
+      "A_only_correct": 590,
+      "B_only_correct": 1037,
+      "chi2": 122.2594,
+      "p_value": 2.0254944701026423e-28
+    }
+  ]
+}

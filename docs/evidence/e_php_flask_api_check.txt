@@ -1,0 +1,22 @@
+PASS health reports model ok
+PASS history requires sign-in
+PASS prediction requires sign-in
+PASS register user A
+PASS duplicate registration rejected
+PASS wrong credentials rejected
+PASS session restored
+PASS prediction saved with an ID
+PASS probabilities and SHAP returned
+PASS stage returned
+PASS invalid input rejected
+PASS failed prediction saved nothing
+PASS probability stable across thresholds and matches baseline 0.5388
+PASS threshold 0.25 vs 0.75 flips the decision
+PASS history lists newest first
+PASS detail matches saved result
+PASS register user B
+PASS other user's record is hidden
+PASS user B history is empty
+PASS logout ends the session
+PASS records survive sign-out and sign-in
+ALL CHECKS PASSED

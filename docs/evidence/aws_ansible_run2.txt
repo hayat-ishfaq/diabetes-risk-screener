@@ -1,0 +1,44 @@
+
+PLAY [Install monitoring tooling in all containers] ****************************
+
+TASK [Detect the package manager] **********************************************
+ok: [diabetes-risk-screener-ml-1]
+ok: [diabetes-risk-screener-web-1]
+ok: [diabetes-risk-screener-api-1]
+
+TASK [Bootstrap Python where an image lacks it (needed for Ansible modules)] ***
+ok: [diabetes-risk-screener-ml-1]
+ok: [diabetes-risk-screener-api-1]
+ok: [diabetes-risk-screener-web-1]
+
+TASK [Install htop (Alpine)] ***************************************************
+skipping: [diabetes-risk-screener-api-1]
+skipping: [diabetes-risk-screener-ml-1]
+ok: [diabetes-risk-screener-web-1]
+
+TASK [Install htop (Debian)] ***************************************************
+skipping: [diabetes-risk-screener-web-1]
+ok: [diabetes-risk-screener-ml-1]
+ok: [diabetes-risk-screener-api-1]
+
+TASK [Verify htop runs] ********************************************************
+ok: [diabetes-risk-screener-ml-1]
+ok: [diabetes-risk-screener-api-1]
+ok: [diabetes-risk-screener-web-1]
+
+TASK [Report version] **********************************************************
+ok: [diabetes-risk-screener-ml-1] => {
+    "msg": "diabetes-risk-screener-ml-1: htop 3.4.1"
+}
+ok: [diabetes-risk-screener-api-1] => {
+    "msg": "diabetes-risk-screener-api-1: htop 3.4.1"
+}
+ok: [diabetes-risk-screener-web-1] => {
+    "msg": "diabetes-risk-screener-web-1: htop 3.3.0"
+}
+
+PLAY RECAP *********************************************************************
+diabetes-risk-screener-api-1 : ok=5    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+diabetes-risk-screener-ml-1 : ok=5    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+diabetes-risk-screener-web-1 : ok=5    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

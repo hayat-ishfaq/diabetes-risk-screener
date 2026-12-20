@@ -1,0 +1,10 @@
+register 200
+saved id 34
+restart: Container diabetes-risk-screener-web-1 Restarting 
+ Container diabetes-risk-screener-web-1 Started 
+ Container diabetes-risk-screener-api-1 Started 
+ Container diabetes-risk-screener-ml-1 Started
+healthy again after ~ 3 s
+session after restart: 200 (cookie sessions are lost on restart or kept; either is fine)
+login 200
+records after restart: [34] -> persisted

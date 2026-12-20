@@ -1,0 +1,4 @@
+NAME                           IMAGE                 COMMAND                  SERVICE   CREATED          STATUS                             PORTS
+diabetes-risk-screener-api-1   screener-api:v1.0.0   "docker-php-entrypoi…"   api       47 seconds ago   Up 30 seconds (healthy)            80/tcp
+diabetes-risk-screener-ml-1    screener-ml:v1.0.0    "python ml-service/a…"   ml        47 seconds ago   Up 46 seconds (healthy)            5000/tcp
+diabetes-risk-screener-web-1   screener-web:v1.0.0   "/docker-entrypoint.…"   web       47 seconds ago   Up 14 seconds (health: starting)   0.0.0.0:80->80/tcp, [::]:80->80/tcp

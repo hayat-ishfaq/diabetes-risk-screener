@@ -1,0 +1,11 @@
+============================= test session starts =============================
+collecting ... collected 6 items
+
+backend/tests/test_api.py::test_health_endpoint PASSED                   [ 16%]
+backend/tests/test_api.py::test_predict_success PASSED                   [ 33%]
+backend/tests/test_api.py::test_predict_custom_threshold PASSED          [ 50%]
+backend/tests/test_api.py::test_predict_missing_key PASSED               [ 66%]
+backend/tests/test_api.py::test_predict_invalid_non_json PASSED          [ 83%]
+backend/tests/test_structure.py::test_structure PASSED                   [100%]
+
+============================== 6 passed in 9.74s ==============================

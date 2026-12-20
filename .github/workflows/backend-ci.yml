@@ -1,0 +1,42 @@
+name: PHP backend CI
+on:
+  push:
+    paths:
+      - 'backend-php/**'
+  pull_request:
+    paths:
+      - 'backend-php/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend-php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, pdo_sqlite, dom, xml, xmlwriter
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Check PHP syntax
+        run: find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer analyse
+      - run: mkdir -p build && composer test -- --log-junit build/phpunit.xml
+      - name: Package runtime
+        run: |
+          composer install --no-dev --no-interaction --optimize-autoloader
+          tar -czf build/screener-api.tar.gz public src vendor composer.json composer.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php-backend
+          path: backend-php/build/
+          if-no-files-found: error

@@ -1,0 +1,40 @@
+name: Research model CI
+on:
+  push:
+    paths:
+      - 'ml-service/**'
+      - 'dataset/**'
+      - 'notebooks/**'
+      - 'docs/evidence/baseline/**'
+      - 'docs/evidence/b4_borderline_patient.json'
+      - '.github/workflows/ml-ci.yml'
+  pull_request:
+    paths:
+      - 'ml-service/**'
+      - 'dataset/**'
+      - 'notebooks/**'
+      - 'docs/evidence/baseline/**'
+      - 'docs/evidence/b4_borderline_patient.json'
+      - '.github/workflows/ml-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ml-service/requirements.txt
+      - run: pip install -r ml-service/requirements.txt
+      - run: python dataset/prepare.py
+      - run: python -m pytest -v ml-service/tests
+      - run: python ml-service/test_pipeline.py
