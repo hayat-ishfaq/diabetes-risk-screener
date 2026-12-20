@@ -10,10 +10,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY ml-service/requirements.txt ./ml-service/requirements.txt
+COPY requirements.txt ./ml-service/requirements.txt
 RUN pip install --no-cache-dir -r ml-service/requirements.txt
 
-COPY ml-service/ ./ml-service/
+COPY . ./ml-service/
 
 EXPOSE 5000
 

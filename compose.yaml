@@ -4,8 +4,9 @@ services:
   ml:
     image: screener-ml:${IMAGE_VERSION:-v1.0.0}
     build:
-      context: .
-      dockerfile: ml-service/Dockerfile
+      context: ml-service
+      tags:
+        - screener-ml:latest
     expose:
       - "5000"
     networks: [screener]
@@ -15,10 +16,13 @@ services:
     image: screener-api:${IMAGE_VERSION:-v1.0.0}
     build:
       context: backend-php
+      tags:
+        - screener-api:latest
     environment:
       ML_URL: ${ML_URL:-http://ml:5000}
       DB_PATH: ${DB_PATH:-/var/lib/screener/screenings.sqlite}
       COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:4200}
     expose:
       - "80"
     volumes:
@@ -32,8 +36,9 @@ services:
   web:
     image: screener-web:${IMAGE_VERSION:-v1.0.0}
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
+      context: frontend
+      tags:
+        - screener-web:latest
     ports:
       - "${WEB_PORT:-8081}:80"
     networks: [screener]
