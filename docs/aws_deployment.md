@@ -8,7 +8,7 @@ Do not provision until the instance type, cost and demo availability window are 
 
 ## 2. Install Docker
 ```bash
-sudo apt-get update && sudo apt-get install -y ca-certificates curl git
+sudo apt-get update && sudo apt-get install -y ca-certificates curl git bc python3
 curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker "$USER" && newgrp docker
 docker compose version
