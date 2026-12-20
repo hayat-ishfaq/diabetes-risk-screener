@@ -27,3 +27,5 @@ paper/*.aux
 paper/*.log
 paper/*.out
 paper/main.pdf
+paper/*.bbl
+paper/*.blg

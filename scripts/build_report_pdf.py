@@ -18,8 +18,9 @@ def link(m):
 md = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, md)
 
 figs = [
-    ("Module 1: independent PHP pipeline, green", "evidence/ci-50626518978.png"),
-    ("Module 1: Angular-only pipeline, green", "evidence/ci-50626285368.png"),
+    ("Module 1: backend-ci.yml green on main", "evidence/ci-backend-main-green.png"),
+    ("Module 1: frontend-ci.yml green on main", "evidence/ci-frontend-main-green.png"),
+    ("Module 3: integration-e2e.yml green on main", "evidence/ci-integration-e2e-green.png"),
     ("Module 3: saved screening in the real browser (local, Angular to PHP to Flask)", "evidence/e_ui_saved_screening_detail.png"),
     ("Module 4: EC2 instance details", "evidence/aws_7_instance_running.png"),
     ("Module 4: inbound security group rules (administrator IP redacted)", "evidence/aws_4_inbound_rules_storage.png"),

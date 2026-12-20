@@ -167,7 +167,11 @@ Local development without Docker: run Flask (`ml-service/app.py`, port 5000), PH
 1. **Local UI Prediction Result:** [`docs/screenshot_local_ui_prediction.png`](docs/screenshot_local_ui_prediction.png)
 2. [Independent CI verification and artifacts](docs/module1.md) · [PHP screenshot](docs/evidence/ci-50626518978.png) · [Angular screenshot](docs/evidence/ci-50626285368.png)
 3. **Live GitHub Pages Deployment:** [`docs/screenshot_github_pages_site.png`](docs/screenshot_github_pages_site.png)
-4. **Green CI for the independent pipelines:** ![PHP CI](docs/evidence/ci-50626518978.png) ![Angular CI](docs/evidence/ci-50626285368.png)
+4. **Green checks for the three required workflows** (on `main`, commit `91128fd`):
+   - `backend-ci.yml` (PHP): ![backend-ci green](docs/evidence/ci-backend-main-green.png)
+   - `frontend-ci.yml` (Angular): ![frontend-ci green](docs/evidence/ci-frontend-main-green.png)
+   - `integration-e2e.yml` (full-stack gate): ![integration-e2e green](docs/evidence/ci-integration-e2e-green.png)
+   - Earlier isolated runs: [PHP](docs/evidence/ci-50626518978.png), [Angular](docs/evidence/ci-50626285368.png)
 5. **Full-stack E2E run (all steps green, with the API output):** [Integration E2E run](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681104955) · [local API log](docs/evidence/e_php_flask_api_check.txt) · [EC2 API log](docs/evidence/aws_external_api_check.txt)
 6. **Live application on EC2:** ![Live UI on EC2](docs/evidence/aws_live_ui_saved_screening.png)
 7. **Fresh-clone and secret scan:** [results](docs/evidence/f_fresh_clone_and_secret_scan.txt)
@@ -211,7 +215,9 @@ Deployment artifacts:
 
 ### Manuscript
 
-Compiled paper: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) (IEEE Access template). LaTeX source and template assets: [paper/main.tex](paper/main.tex). Rebuild with `pdflatex main.tex` twice in `paper/`.
+Compiled paper: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf). LaTeX source: [paper/main.tex](paper/main.tex), bibliography [paper/references.bib](paper/references.bib), figures in `paper/figures/`. Rebuild in `paper/`: `pdflatex main`, `bibtex main`, `pdflatex main` twice.
+
+**Target journal and citation details:** *IEEE Access* (IEEE Access template, `ieeeaccess.cls`). M. H. Ishfaq, "From Binary Screening to Risk-Staged Diabetes Prediction: Calibration and Subgroup Evaluation," manuscript prepared for *IEEE Access*, 2026. It has not been submitted or published, so it has no volume, pages or DOI yet. Baseline paper: O. H. Adefuwa, O. D. Akinrolabu and A. O. Ayeni, *Communications on Applied Electronics*, vol. 8, no. 2, pp. 9-21, 2026.
 
 ### CI/CD workflows
 
