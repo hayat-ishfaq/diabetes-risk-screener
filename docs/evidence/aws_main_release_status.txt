@@ -1,0 +1,9 @@
+91128fd485d9f21a036cf3537916628d844b05a0
+main
+NAME                           IMAGE                 COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+diabetes-risk-screener-api-1   screener-api:v1.0.0   "docker-php-entrypoi…"   api       25 minutes ago   Up 23 minutes (healthy)   80/tcp
+diabetes-risk-screener-ml-1    screener-ml:v1.0.0    "python ml-service/a…"   ml        25 minutes ago   Up 23 minutes (healthy)   5000/tcp
+diabetes-risk-screener-web-1   screener-web:v1.0.0   "/docker-entrypoint.…"   web       25 minutes ago   Up 23 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+screener-ml    v1.0.0    929896b45d93   25 minutes ago   795MB
+screener-web   v1.0.0    6b5d384cfd85   25 minutes ago   48.6MB
+screener-api   v1.0.0    b2a7f21ade71   26 minutes ago   510MB

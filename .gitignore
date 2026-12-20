@@ -23,3 +23,7 @@ backend-php/build/
 e2e/node_modules/
 e2e/playwright-report/
 e2e/test-results/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/main.pdf

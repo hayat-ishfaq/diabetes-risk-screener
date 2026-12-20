@@ -13,7 +13,7 @@ A full-stack, calibrated, and explainable clinical machine learning application 
 
 Use `main` for the submission and `develop` for integration. Start each change on a `feature/*` branch from the latest `develop`. Open a draft pull request targeting `develop` and include the tests run and any remaining checks.
 
-After integration, open a release pull request from `develop` to `main`. Record both pull request links in [the checklist](TODO.md). Verify the release commit and submission files on GitHub's default branch after merging.
+After integration, open a release pull request from `develop` to `main`. Release pull requests: [PR #1](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/1) (feature to develop) and [PR #2](https://github.com/hayat-ishfaq/diabetes-risk-screener/pull/2) (develop to main), both merged. See [the checklist](TODO.md). Verify the release commit and submission files on GitHub's default branch after merging.
 
 ## 1. Project Title & Base Paper Foundation
 
@@ -114,7 +114,7 @@ Our methodological extensions are grounded in peer-reviewed ML and clinical lite
 
 ## 5. Local Execution & Verification Commands
 
-The following setup targets PowerShell 7 on the Module 1 feature branch. See the [PHP server instructions](backend-php/README.md) to test the API separately.
+The following setup targets PowerShell 7 on `main`. See the [PHP server instructions](backend-php/README.md) to test the API separately.
 
 ### Prerequisites & Setup
 * **Python:** `3.12+` (verified on `3.13.7` for backend API and `pytest`)
@@ -123,7 +123,7 @@ The following setup targets PowerShell 7 on the Module 1 feature branch. See the
 * **PHP 8.4 and Composer 2** — [API setup and endpoints](backend-php/README.md). PHP handles sessions, private SQLite history and Flask inference. Angular signs in through PHP and saves each assessment to the signed-in user's history. Use synthetic records and throwaway credentials only.
 
 ```bash
-git clone --branch feature/reconcile-capstone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
+git clone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
 cd diabetes-risk-screener
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -208,6 +208,10 @@ Deployment artifacts:
 - `.dockerignore`
 - `.github/workflows/ci.yml`
 - `docs/deployment_verification.md`
+
+### Manuscript
+
+Compiled paper: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) (IEEE Access template). LaTeX source and template assets: [paper/main.tex](paper/main.tex). Rebuild with `pdflatex main.tex` twice in `paper/`.
 
 ### CI/CD workflows
 
