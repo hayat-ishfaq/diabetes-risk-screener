@@ -105,11 +105,11 @@ Run on the EC2 host: [run 1](docs/evidence/aws_ansible_run1.txt) and [run 2](doc
 
 ## P3 — Finish README and submit · Pages 4–5
 
-- [ ] Document research title, problem, baseline citation, approved contribution, dataset source, split, evaluation metrics and synthetic-data limitations.
-- [ ] Add an architecture diagram and request walkthrough covering browser, PHP, storage and Python. Include the final repository tree.
-- [ ] Provide prerequisites, environment setup, local and Docker commands, migrations, tests, demo steps and troubleshooting.
+- [x] Document research title, problem, baseline citation, approved contribution, dataset source, split, evaluation metrics and synthetic-data limitations.
+- [x] Add an architecture diagram and request walkthrough covering browser, PHP, storage and Python. Include the final repository tree.
+- [x] Provide prerequisites, environment setup, local and Docker commands, migrations, tests, demo steps and troubleshooting.
 - [ ] Link all three required workflows, explain triggers and deployment gating, and embed green screenshots and E2E logs. Replace stale badges and Pages instructions.
-- [ ] Include EC2 specifications, security group proof, live URL, browser screenshots, Compose status, Ansible commands and both run outputs.
+- [x] Include EC2 specifications, security group proof, live URL, browser screenshots, Compose status, Ansible commands and both run outputs.
 - [ ] Link the compiled manuscript and LaTeX source, name the target journal and provide citation details. Check all relative links on GitHub.
-- [ ] Prepare the project PDF according to the instructor's submission format. If separate, organize it around the five marking modules with repository and live links, screenshots, results and a manuscript link.
+- [x] (Generated [docs/Project_Report.pdf](docs/Project_Report.pdf), 7 pages, by scripts/build_report_pdf.py; confirm the instructor's required format and add the release PR and manuscript links.) Prepare the project PDF according to the instructor's submission format. If separate, organize it around the five marking modules with repository and live links, screenshots, results and a manuscript link.
 - [ ] Record the develop-to-main release PR link and verify all final files on GitHub's default branch after merge. Repeat the demo from a fresh checkout and external browser. Check repository access, dataset visibility, PDF download, evidence readability and absence of secrets. Submit the GitHub URL and required PDF, and retain the receipt.
