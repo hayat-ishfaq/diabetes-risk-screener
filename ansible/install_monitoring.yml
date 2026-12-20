@@ -1,0 +1,43 @@
+---
+# Installs htop in every application container and verifies it. Idempotent: run twice, second run changed=0.
+# Run on the Docker host:  ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
+# Re-run after any container is recreated, because installed packages live in the container layer.
+- name: Install monitoring tooling in all containers
+  hosts: containers
+  gather_facts: false
+  tasks:
+    - name: Detect the package manager
+      ansible.builtin.raw: |
+        if command -v apk >/dev/null; then echo apk; elif command -v apt-get >/dev/null; then echo apt; else echo none; fi
+      register: pkg_mgr
+      changed_when: false
+
+    - name: Bootstrap Python where an image lacks it (needed for Ansible modules)
+      ansible.builtin.raw: |
+        command -v python3 >/dev/null || {
+          if command -v apk >/dev/null; then apk add --no-cache python3;
+          else apt-get update -qq && apt-get install -y --no-install-recommends python3; fi; }
+      register: py
+      changed_when: "'Installing' in py.stdout or 'Setting up' in py.stdout"
+
+    - name: Install htop (Alpine)
+      community.general.apk:
+        name: htop
+        state: present
+      when: pkg_mgr.stdout | trim == 'apk'
+
+    - name: Install htop (Debian)
+      ansible.builtin.apt:
+        name: htop
+        state: present
+        update_cache: true
+      when: pkg_mgr.stdout | trim == 'apt'
+
+    - name: Verify htop runs
+      ansible.builtin.command: htop --version
+      register: htop_version
+      changed_when: false
+
+    - name: Report version
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ htop_version.stdout }}"

@@ -1,9 +1,11 @@
 name: Deploy static frontend to Pages
 
+# Deploys only after the Integration E2E workflow succeeds for the same commit on main.
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Integration E2E"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -17,10 +19,13 @@ concurrency:
 jobs:
   build:
     name: Build Angular App
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
