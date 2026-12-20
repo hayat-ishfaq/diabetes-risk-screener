@@ -1,7 +1,7 @@
 # DevOps capstone report: Calibrated Diabetes Risk Screener
 
 Repository: https://github.com/hayat-ishfaq/diabetes-risk-screener · Release branch: `main` · Integration branch: `develop`.
-Live URL: http://54.252.44.38/ (HTTP, synthetic data only; the instance may be stopped after evaluation). Manuscript: [paper/main.tex](../paper/main.tex) (compiled PDF still to be added).
+Live URL: http://54.252.44.38/ (HTTP, synthetic data only; the instance may be stopped after evaluation). Manuscript: [paper/Journal_Manuscript.pdf](../paper/Journal_Manuscript.pdf), source [paper/main.tex](../paper/main.tex).
 
 Status key: **Done** is verified; **Written** exists but has not been run; **Open** is not started or needs an external system.
 
@@ -33,7 +33,7 @@ Status key: **Done** is verified; **Written** exists but has not been run; **Ope
 
 ## Module 5: Ansible and paper (Ansible done; paper open)
 - [Run 1](evidence/aws_ansible_run1.txt) and [run 2](evidence/aws_ansible_run2.txt) on the EC2 host: failed=0 and unreachable=0 for all three containers, and changed=0 on run 2. htop 3.4.1 (Flask, PHP) and 3.3.0 (Nginx Alpine) verified. Run 1 was not from a pristine state, because an earlier aborted attempt had already installed some packages.
-- The paper has the architecture, DevOps and reproducibility section with the AWS and Ansible results. **Open:** the Overleaf compile and final PDF, the journal, author and bibliography check.
+- The paper has the architecture, DevOps and reproducibility section with the AWS and Ansible results. The manuscript compiles to a 6-page PDF. **Open:** the journal, author and bibliography check by the author.
 
 ## Limitations
 The data are synthetic. This is an academic prototype, not a diagnostic tool.

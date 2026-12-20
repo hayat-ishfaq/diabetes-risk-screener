@@ -209,6 +209,10 @@ Deployment artifacts:
 - `.github/workflows/ci.yml`
 - `docs/deployment_verification.md`
 
+### Manuscript
+
+Compiled paper: [paper/Journal_Manuscript.pdf](paper/Journal_Manuscript.pdf) (IEEE Access template). LaTeX source and template assets: [paper/main.tex](paper/main.tex). Rebuild with `pdflatex main.tex` twice in `paper/`.
+
 ### CI/CD workflows
 
 | Workflow | Triggers on changes to | Runs |
