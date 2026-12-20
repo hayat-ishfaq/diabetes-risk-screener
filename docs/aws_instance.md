@@ -15,7 +15,7 @@ Launched 21 December 2026 from the console (screenshots in [docs/evidence](evide
 
 | Region | ap-southeast-2 (Asia Pacific, Sydney), availability zone ap-southeast-2b | instance details screenshot |
 | Public address | http://54.252.44.38/ (DNS ec2-54-252-44-38.ap-southeast-2.compute.amazonaws.com) | |
-| Deployed commit | `11a6e9f` on `feature/reconcile-capstone` (not yet `main`) | [release_commit](evidence/aws_compose_ps.txt) |
+| Deployed commit | `91128fd` on `main` (measurements were taken on `11a6e9f`, the earlier feature-branch build) | [release_commit](evidence/aws_compose_ps.txt) |
 
 ## Deployment results (21 December 2026)
 - Docker 25.0.18, Compose v5.8.1 and buildx 0.30.1 were installed on the host. Amazon Linux needed the buildx plugin because Compose requires buildx 0.17 or later.

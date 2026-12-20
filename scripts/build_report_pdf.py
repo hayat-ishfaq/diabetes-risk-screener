@@ -6,7 +6,7 @@ import subprocess
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/hayat-ishfaq/diabetes-risk-screener/blob/feature/reconcile-capstone/"
+REPO = "https://github.com/hayat-ishfaq/diabetes-risk-screener/blob/main/"
 md = (ROOT / "docs" / "project_report.md").read_text(encoding="utf-8")
 
 def link(m):
