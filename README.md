@@ -218,6 +218,18 @@ Deployment artifacts:
 
 Run the stack checks yourself: `python e2e/api_check.py http://127.0.0.1:8081`, then `cd e2e && npm install && npx playwright install chromium && npx playwright test`. Local verification output: [API checks](docs/evidence/e_php_flask_api_check.txt) and a [browser screenshot](docs/evidence/e_ui_saved_screening_detail.png). Green runs for commit bcebb61: [PHP](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214223), [Angular](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214225), [model](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214488), [Compose](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214219) and [Integration E2E](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214296).
 
+### AWS deployment and Ansible
+
+Live demo (HTTP, synthetic data only, may be stopped after evaluation): http://54.252.44.38/ on an Amazon Linux 2023 `t3.medium` in ap-southeast-2. Full specification, security group, measurements and caveats: [docs/aws_instance.md](docs/aws_instance.md); step-by-step: [docs/aws_deployment.md](docs/aws_deployment.md).
+
+| Evidence | Link |
+| --- | --- |
+| Instance and inbound rules | [launch form](docs/evidence/aws_1_launch_ami_name.png), [network and SSH rule](docs/evidence/aws_3_network_ssh_rule.png), [inbound rules](docs/evidence/aws_4_inbound_rules_storage.png), [instance running](docs/evidence/aws_7_instance_running.png) |
+| Compose status and image tags | [compose ps](docs/evidence/aws_compose_ps.txt), [images](docs/evidence/aws_image_tags.txt) |
+| External checks | [API checks](docs/evidence/aws_external_api_check.txt), [live UI](docs/evidence/aws_live_ui_saved_screening.png), [restart persistence](docs/evidence/aws_restart_persistence.txt) |
+| Measurements | [raw CSV](docs/evidence/aws_measurements.csv): build and start 104.7 s, prediction latency median 0.392 s over 30 trials |
+| Ansible | `ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml`: [run 1](docs/evidence/aws_ansible_run1.txt), [run 2 (changed=0)](docs/evidence/aws_ansible_run2.txt). Re-run it after any container is recreated. |
+
 ### Repository layout
 
 ```text

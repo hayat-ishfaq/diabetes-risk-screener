@@ -1,7 +1,7 @@
 # DevOps capstone report: Calibrated Diabetes Risk Screener
 
 Repository: https://github.com/hayat-ishfaq/diabetes-risk-screener · Release branch: `main` · Integration branch: `develop`.
-Live URL: *to be added after the EC2 deployment.* Manuscript: [paper/main.tex](../paper/main.tex) (compiled PDF to be added).
+Live URL: http://54.252.44.38/ (HTTP, synthetic data only; the instance may be stopped after evaluation). Manuscript: [paper/main.tex](../paper/main.tex) (compiled PDF to be added).
 
 Status key: **Done** is verified; **Written** exists but has not been run; **Open** is not started or needs an external system.
 
@@ -23,12 +23,16 @@ Status key: **Done** is verified; **Written** exists but has not been run; **Ope
 - Gate proof: a deliberately failing assertion was first missed because `| tee` hid the exit code ([passed in error](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680680030)). With `pipefail` it [fails at the API checks and skips the browser tests](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681119723), and the fixed branch is [green](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681104955). Pages listens only for successful E2E runs on `main`.
 - **Open:** the skipped Pages run itself was not observed (the failure was on a feature branch), and the run's evidence artifact is not yet saved in the repo.
 
-## Module 4: AWS (open)
-EC2 specification, security group, Docker deployment, external-network test and latency measurements need an AWS account. Nothing here has been measured, and no figures are claimed.
+## Module 4: AWS (done, with caveats)
+- Instance, security group and measurements: [docs/aws_instance.md](aws_instance.md). Amazon Linux 2023 t3.medium (2 vCPU, 4 GiB, 20 GiB gp3) in ap-southeast-2, live at http://54.252.44.38/.
+- Compose status and image tags: [compose ps](evidence/aws_compose_ps.txt), [images](evidence/aws_image_tags.txt). All three services healthy.
+- External checks: [22/22 API checks](evidence/aws_external_api_check.txt), 2/2 browser tests ([screenshot](evidence/aws_live_ui_saved_screening.png)), [restart persistence](evidence/aws_restart_persistence.txt).
+- Measured: cold build and start 104.7 s, prediction latency median 0.392 s (30 trials, measured on the host; [raw CSV](evidence/aws_measurements.csv)).
+- Caveats: the host runs the feature branch rather than `main`, HTTP only, and the screenshot is headless (no address bar).
 
-## Module 5: Ansible and paper (partly written)
-- [ansible/install_monitoring.yml](../ansible/install_monitoring.yml) and [inventory.ini](../ansible/inventory.ini) are drafted and have not been run.
-- The paper has a dedicated architecture, DevOps and reproducibility section reporting only verified results. **Open:** AWS and Ansible results, the Overleaf compile and the final PDF.
+## Module 5: Ansible and paper (Ansible done; paper open)
+- [Run 1](evidence/aws_ansible_run1.txt) and [run 2](evidence/aws_ansible_run2.txt) on the EC2 host: failed=0 and unreachable=0 for all three containers, and changed=0 on run 2. htop 3.4.1 (Flask, PHP) and 3.3.0 (Nginx Alpine) verified. Run 1 was not from a pristine state, because an earlier aborted attempt had already installed some packages.
+- The paper has the architecture, DevOps and reproducibility section with the AWS and Ansible results. **Open:** the Overleaf compile and final PDF, the journal, author and bibliography check.
 
 ## Limitations
 The data are synthetic. This is an academic prototype, not a diagnostic tool.
