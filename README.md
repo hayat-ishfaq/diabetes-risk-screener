@@ -7,6 +7,12 @@ A full-stack, calibrated, and explainable clinical machine learning application 
 
 ---
 
+## Branches and pull requests
+
+Use `main` for the submission and `develop` for integration. Start each change on a `feature/*` branch from the latest `develop`. Open a draft pull request targeting `develop` and include the tests run and any remaining checks.
+
+After integration, open a release pull request from `develop` to `main`. Record both pull request links in [the checklist](TODO.md). Verify the release commit and submission files on GitHub's default branch after merging.
+
 ## 1. Project Title & Base Paper Foundation
 
 ### Title
