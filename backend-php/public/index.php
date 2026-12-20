@@ -3,11 +3,23 @@ declare(strict_types=1);
 
 use Screener\Api;
 use Screener\ApiError;
+use Screener\Cors;
 use Screener\Model;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
+
+$cors = Cors::fromEnv(getenv('ALLOWED_ORIGINS'));
+$origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+foreach ($cors->headers($origin, ($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') as $name => $value) {
+    header($name.': '.$value);
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    // Preflight: answered here, never reaches the API. Disallowed origins get no CORS headers.
+    http_response_code($cors->isAllowed($origin) ? 204 : 403);
+    exit;
+}
 
 try {
     $path = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

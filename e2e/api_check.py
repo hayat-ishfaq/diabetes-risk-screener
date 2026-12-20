@@ -58,6 +58,20 @@ def main():
     suffix = uuid.uuid4().hex[:8]
     email_a, email_b, pw = f"a{suffix}@example.org", f"b{suffix}@example.org", "synthetic-pass-1"
 
+    pre = urllib.request.Request(f"{BASE}/api/login", method="OPTIONS", headers={
+        "Origin": "http://localhost:4200", "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type,x-requested-with"})
+    with urllib.request.urlopen(pre, timeout=30) as r:
+        check(r.status == 204 and r.headers.get("Access-Control-Allow-Origin") == "http://localhost:4200"
+              and r.headers.get("Access-Control-Allow-Credentials") == "true", "CORS preflight allowed for the configured origin")
+    bad = urllib.request.Request(f"{BASE}/api/login", method="OPTIONS", headers={
+        "Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    try:
+        urllib.request.urlopen(bad, timeout=30)
+        check(False, "CORS preflight refused for an unlisted origin")
+    except urllib.error.HTTPError as e:
+        check(e.code == 403 and e.headers.get("Access-Control-Allow-Origin") is None, "CORS preflight refused for an unlisted origin")
+
     s, h = a.call("GET", "/health")
     check(s == 200 and h.get("status") == "ok", "health reports model ok")
     check(a.call("GET", "/screenings")[0] == 401, "history requires sign-in")

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.angular/
+.vscode/
+*.log
+.env
+.env.*
+*.pem
+*.key

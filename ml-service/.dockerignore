@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+test_payload.json
+make_payload.py
+export_bundle.py
+test_pipeline.py
+venv/
+.venv/
+*.csv
+.env
+.env.*
+*.pem
+*.key
+*.log
