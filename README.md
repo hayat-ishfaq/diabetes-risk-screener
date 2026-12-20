@@ -5,7 +5,7 @@ A full-stack, calibrated, and explainable clinical machine learning application 
 [![PHP CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/backend-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/backend-ci.yml)
 [![Angular CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/frontend-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/frontend-ci.yml)
 [![ML CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ml-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ml-ci.yml)
-[![Pages Deployment](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/pages.yml/badge.svg)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/pages.yml)
+[![Integration E2E](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/integration-e2e.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/integration-e2e.yml)
 
 ---
 
@@ -83,33 +83,21 @@ All benchmark experiments are reproducible end-to-end in [`notebooks/DevOps_upda
 
 ## 3. Architecture & API Capabilities
 
+```text
+Browser -> Nginx + Angular (web, :8081) -> /api/* -> PHP + Apache (api) -> private Flask (ml: /health, /predict)
+                                                        |
+                                                        +-> SQLite on volume screener-data (users, screenings)
 ```
-+-----------------------------------------------------------------------------------+
-|                              DEPLOYMENT BOUNDARY                                  |
-|                                                                                   |
-|  [ LOCAL FULL-STACK ENVIRONMENT ]                  [ STATIC DEMO (PAGES) ]        |
-|                                                                                   |
-|  +------------------------+                        +---------------------------+  |
-|  |     Angular 22 UI      |                        |   Static Frontend Demo    |  |
-|  | (http://localhost:4200)|                        | (GitHub Pages Deployed)   |  |
-|  +-----------+------------+                        +-------------+-------------+  |
-|              | Reverse Proxy (/api)                              |                |
-|              v                                                   | (Client Only)  |
-|  +------------------------+                                      |                |
-|  |   Flask REST API       |<-------------------------------------+                |
-|  | (http://127.0.0.1:5000)|  (Optional remote CORS endpoint)                      |
-|  +-----------+------------+                                                       |
-|              | joblib.load                                                        |
-|              v                                                                    |
-|  +------------------------+                                                       |
-|  |  model_bundle.joblib   |  (Isotonic RF + XGBoost Stage + TreeExplainer SHAP)   |
-|  +------------------------+                                                       |
-+-----------------------------------------------------------------------------------+
-```
+
+**Request walkthrough (run an assessment):**
+1. The browser posts the 28 biomarkers and a threshold to `/api/predict` with the session cookie and an `X-Requested-With: Screener` header.
+2. Nginx forwards `/api/` to the PHP service. PHP checks the session, validates every field and the threshold, and asks Flask for `/health` and `/predict`.
+3. PHP rejects an incomplete or inconsistent model response. Otherwise it saves the inputs, threshold, model version and result for the signed-in user and returns the saved `id` with the prediction.
+4. The UI shows the result and the saved ID. `/api/screenings` and `/api/screenings/{id}` list and read only that user's records.
 
 * **`GET /health`**: Reports model version (`2.0-calibrated`), calibration method (`isotonic`), Brier/ECE scores, and capability flags (`supports_threshold`, `supports_shap`, `supports_multiclass`).
 * **`POST /predict`**: Validates all 28 biomarkers + optional `threshold` (`0 < threshold < 1`, default `0.5`), returning calibrated binary probabilities, thresholded prediction, calibration metrics, top 8 raw-feature **SHAP** attributions, 4-class **stage assessment**, and clinical disclaimer.
-* **GitHub Pages Live Demo**: `https://hayat-ishfaq.github.io/diabetes-risk-screener/`
+* **PHP API** (`backend-php/README.md`): `POST /register`, `/login`, `/logout`, `GET /session`, `POST /predict`, `GET /screenings`, `GET /screenings/{id}`.
 
 ---
 
@@ -217,6 +205,24 @@ Deployment artifacts:
 - `.github/workflows/ci.yml`
 - `docs/deployment_verification.md`
 
-GitHub Actions runs on push and pull request to `main`: pytest backend tests, Angular tests/build, Compose syntax validation, and ml-service/frontend Docker image builds.
+### CI/CD workflows
+
+| Workflow | Triggers on changes to | Runs |
+| --- | --- | --- |
+| [PHP CI](.github/workflows/backend-ci.yml) | `backend-php/**` | `composer install`, `php -l`, PHPStan, PHPUnit |
+| [Angular CI](.github/workflows/frontend-ci.yml) | `frontend/**` | `npm ci`, lint, typecheck, unit tests, production build |
+| [ML CI](.github/workflows/ml-ci.yml) | `ml-service/**`, `dataset/**` | pytest, split checksums, regression checks |
+| [Compose validation](.github/workflows/ci.yml) | Dockerfiles, `compose.yaml`, `.env.example` | `docker compose config`, image builds |
+| [Integration E2E](.github/workflows/integration-e2e.yml) | any service, `compose.yaml`, `e2e/**` | full Compose stack, API checks, Playwright, ML-down failure case |
+| [Pages](.github/workflows/pages.yml) | after Integration E2E succeeds on `main` | static site deployment (no PHP API; sign-in needs the Compose stack) |
+
+Run the stack checks yourself: `python e2e/api_check.py http://127.0.0.1:8081`, then `cd e2e && npm install && npx playwright install chromium && npx playwright test`. Local verification output: [API checks](docs/evidence/e_php_flask_api_check.txt) and a [browser screenshot](docs/evidence/e_ui_saved_screening_detail.png). Green GitHub run links will be added after the first push.
+
+### Troubleshooting
+
+* **Port 8081 in use:** set `WEB_PORT` in `.env`.
+* **`/api/health` returns 502:** the ML service is still loading the model. Check `docker compose ps` and `docker compose logs ml`.
+* **Sign-in works over HTTP but not HTTPS:** set `COOKIE_SECURE=1` only when the site is served over HTTPS.
+* **Database reset:** `docker compose down -v` deletes the `screener-data` volume and all users.
 
 **Evidence scope:** a successful image build proves that the configured source produces buildable container images in the environment. It does not alone prove model accuracy, clinical validity, production readiness, public deployment, or continuous deployment.
