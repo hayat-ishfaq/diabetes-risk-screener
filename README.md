@@ -167,6 +167,10 @@ Local development without Docker: run Flask (`ml-service/app.py`, port 5000), PH
 1. **Local UI Prediction Result:** [`docs/screenshot_local_ui_prediction.png`](docs/screenshot_local_ui_prediction.png)
 2. [Independent CI verification and artifacts](docs/module1.md) · [PHP screenshot](docs/evidence/ci-50626518978.png) · [Angular screenshot](docs/evidence/ci-50626285368.png)
 3. **Live GitHub Pages Deployment:** [`docs/screenshot_github_pages_site.png`](docs/screenshot_github_pages_site.png)
+4. **Green CI for the independent pipelines:** ![PHP CI](docs/evidence/ci-50626518978.png) ![Angular CI](docs/evidence/ci-50626285368.png)
+5. **Full-stack E2E run (all steps green, with the API output):** [Integration E2E run](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50681104955) · [local API log](docs/evidence/e_php_flask_api_check.txt) · [EC2 API log](docs/evidence/aws_external_api_check.txt)
+6. **Live application on EC2:** ![Live UI on EC2](docs/evidence/aws_live_ui_saved_screening.png)
+7. **Fresh-clone and secret scan:** [results](docs/evidence/f_fresh_clone_and_secret_scan.txt)
 
 ---
 
