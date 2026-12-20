@@ -12,8 +12,42 @@ Test Suite:
 
 import os
 import json
+from pathlib import Path
 import pytest
 from backend.app import app
+
+
+EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence"
+
+
+def test_saved_prediction(client):
+    sample = json.loads((EVIDENCE / "baseline/prediction.json").read_text())
+    expected = sample["expected"]
+    response = client.post("/predict", json=sample["input"])
+    assert response.status_code == 200
+    actual = response.get_json()
+    for key in ("prediction", "threshold", "calibration", "task"):
+        assert actual[key] == expected[key]
+    assert actual["probabilities"] == pytest.approx(expected["probabilities"], abs=1e-6)
+    stage = actual["stage_assessment"]
+    reference = expected["stage_assessment"]
+    assert stage["predicted_stage"] == reference["predicted_stage"]
+    assert stage["probabilities"] == pytest.approx(reference["probabilities"], abs=1e-4)
+    for driver, saved in zip(actual["shap_contributions"], expected["shap_contributions"], strict=True):
+        assert driver["feature"] == saved["feature"]
+        assert driver["direction"] == saved["direction"]
+        assert driver["shap_value"] == pytest.approx(saved["shap_value"], abs=1e-4)
+
+
+def test_saved_threshold_decisions(client):
+    payload = json.loads((EVIDENCE / "b4_borderline_patient.json").read_text())["payload"]
+    for saved in json.loads((EVIDENCE / "baseline/thresholds.json").read_text()):
+        response = client.post("/predict", json={**payload, "threshold": saved["threshold"]})
+        assert response.status_code == 200
+        actual = response.get_json()
+        assert actual["threshold"] == saved["threshold"]
+        assert actual["prediction"] == saved["prediction"]
+        assert actual["probabilities"] == pytest.approx(saved["probabilities"], abs=1e-6)
 
 
 @pytest.fixture

@@ -1,0 +1,15 @@
+> frontend@0.0.0 test
+> ng test --watch=false
+
+> Building...
+√ Building...
+Application bundle generation complete. [3.588 seconds] - 2026-12-20T12:24:14.837Z
+
+
+ RUN  v5.0.5 <repo>/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:24:15
+   Duration  5.09s (environment 65%, tests 14%, setup 13%, transform 5%, import 3%, worker 1%)
