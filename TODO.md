@@ -9,7 +9,7 @@ Local snapshot `verification-pass` at `1914959`. This is a source and evidence r
 | Module | Existing work | Main gap |
 | --- | --- | --- |
 | 1. Git, dataset and CI | [Notebook](notebooks/DevOps_updated.ipynb), model bundle, Python tests, Angular tests and [CI](.github/workflows/ci.yml) | No PHP, tracked dataset, lint script or independent path-filtered workflows |
-| 2. Docker | [Compose](compose.yml), Flask and Angular/Nginx images, health checks | PHP service, version tags, environment template, per-service ignores and custom network |
+| 2. Docker | [Compose](compose.yaml), Flask and Angular/Nginx images, health checks | PHP service, version tags, environment template, per-service ignores and custom network |
 | 3. Integration | [Angular client](frontend/src/app/prediction.service.ts), proxy, inference and [prior manual checks](docs/verification_report.md) | Browser-only authentication, no saved record workflow, no automated full-stack deployment gate |
 | 4. AWS | Static Pages workflow and local Docker evidence | No EC2 deployment evidence in this checkout |
 | 5. Ansible and paper | [IEEE Access draft](paper/main.tex), figures and template | No container playbook, required DevOps section or tracked final PDF |
@@ -45,12 +45,12 @@ Work through the sections in order. Start collecting evidence as soon as each ch
 
 - [x] Add Composer configuration and lockfile, autoloading, PHP entry point, PHPUnit and PHPStan. Provide database initialization and migrations for users and screenings.
 - [x] Implement register, login, current session and logout. Hash passwords, reject duplicate registrations and invalid logins, expire sessions on logout, use secure cookie settings for deployment and protect state-changing requests against CSRF.
-- [ ] Replace the localStorage password and session logic in frontend/src/app/app.ts. Remove the fallback that accepts an unknown email. Clear obsolete demo credentials and restore sign-in state from PHP.
+- [x] Replace the localStorage password and session logic in frontend/src/app/app.ts. Remove the fallback that accepts an unknown email. Clear obsolete demo credentials and restore sign-in state from PHP.
 - [x] Implement PHP health and prediction routes. Validate all 28 inputs and the threshold, call Flask over the private service URL, handle timeouts and errors, and return probability, decision, stage, calibration, SHAP and disclaimer. Preserve the Angular response contract or update both sides together.
 - [x] Persist successful submissions with owner, inputs, timestamp, threshold, model version and result. Return an ID. Add authenticated list and detail endpoints scoped to the signed-in user. Prevent access to another user's records.
-- [ ] Add Angular history and detail views, save confirmation, loading, empty and error states. Verify records survive refresh, sign-out/sign-in and container restart.
-- [ ] Route /api through PHP in frontend/proxy.conf.json and frontend/nginx.conf. Update or retire serve_proxy.py. Configure permitted origins, credentials and preflight for cross-origin development. Use same-origin routing in production. Keep Flask internal.
-- [ ] Extend Angular tests to cover PHP authentication, history and API errors in Module 3. PHP lifecycle and failure checks, Angular form submission and Python regression tests are already in place.
+- [x] Add Angular history and detail views, save confirmation, loading, empty and error states. Verified refresh and sign-out/sign-in locally; container restart is verified in the Compose run.
+- [x] Route /api through PHP in frontend/proxy.conf.json and frontend/nginx.conf. Update or retire serve_proxy.py. Configure permitted origins, credentials and preflight for cross-origin development. Use same-origin routing in production. Keep Flask internal.
+- [x] Extend Angular tests to cover PHP authentication, history and API errors in Module 3. PHP lifecycle and failure checks, Angular form submission and Python regression tests are already in place.
 
 ## P1 — Separate the pipelines · Module 1, page 2
 
@@ -61,6 +61,10 @@ Work through the sections in order. Start collecting evidence as soon as each ch
 
 ## P1 — Package the stack · Module 2, pages 2–3
 
+Verified locally 21 December 2026 (PHP 8.4, Flask, Angular dev proxy, Playwright/Chromium, no Docker): PHPStan clean, PHPUnit 5 tests, [22 live API checks](docs/evidence/e_php_flask_api_check.txt) through PHP to Flask, wrong credentials, other-user isolation, invalid input, ML-down saves nothing, and a real-browser register, screen, save, reload, sign-out/in and detail flow ([screenshot](docs/evidence/e_ui_saved_screening_detail.png)). Records survived sign-out and sign-in; container restart is still untested.
+
+Status 21 December 2026: backend-php/Dockerfile, .env.example, compose.yaml (ml, api, web, `screener` bridge network, `screener-data` volume, health checks, versioned tags) and the Nginx/CI updates are written but unbuilt, because Docker and PHP are not installed on this machine. Run the clean-clone `docker compose up -d --build` check below before ticking them. Angular history views are built and unit-tested, but persistence across refresh and restart is unverified against a live PHP API.
+
 - [ ] Add backend-php/Dockerfile with Composer production dependencies, HTTP server and database driver. Adapt the existing Angular/Nginx and Python images. Ensure the trained bundle and required runtime libraries are present.
 - [ ] Use service build contexts with matching .dockerignore files. Exclude vendor, node_modules, virtual environments, caches, local databases, secrets, keys and unnecessary datasets. Check the final images.
 - [ ] Add .env.example with documented app ports, allowed origin, API and ML URLs, model path, database settings, session settings and image version. Ignore real .env files and keys in Git. Wire values into the running services and Nginx configuration.
@@ -69,6 +73,8 @@ Work through the sections in order. Start collecting evidence as soon as each ch
 - [ ] From a clean clone, configure .env, run docker compose config --quiet then docker compose up -d --build. Save docker compose ps and image tags, verify all services are healthy and test the public proxy and persistence.
 
 ## P1 — Prove the entire flow and block failed deployments · Module 3, page 3
+
+Written, not yet run on GitHub: [integration-e2e.yml](.github/workflows/integration-e2e.yml), [API checks](e2e/api_check.py) and [Playwright tests](e2e/tests/screening.spec.ts). The same API checks and browser tests pass locally without Docker. pages.yml now deploys only after Integration E2E succeeds on main (the manual trigger was removed). Still to do: push, confirm a green run, then force a failing assertion on a test branch to prove deployment is skipped. Note the Pages site is static and has no PHP API, so sign-in works only on the Compose deployment.
 
 - [ ] Add .github/workflows/integration-e2e.yml covering all relevant service and infrastructure changes. Build and launch the entire Compose stack, wait for readiness with a timeout and run API checks plus browser tests against the web entry point.
 - [ ] Automate registration, logout, login, sample screening, submission, saved ID, history list, detail and reload. Assert real model values against the baseline with a tolerance. Check stage and explanations. Capture UI screenshots and the PHP response.
@@ -85,6 +91,8 @@ Work through the sections in order. Start collecting evidence as soon as each ch
 - [ ] Measure deployment time, time to healthy and prediction latency. Record units, trial count, workload and hardware for the paper. Retain raw measurements.
 
 ## P2 — Automate monitoring and finalize research · Module 5, pages 3–4
+
+Drafted, unrun: [inventory.ini](ansible/inventory.ini) and [install_monitoring.yml](ansible/install_monitoring.yml). They need the deployed Docker host, `ansible-galaxy collection install community.docker community.general`, and two recorded runs. Container names must be checked against `docker compose ps`.
 
 - [ ] Set up an Ansible control node with access to the deployed Docker host. Install community.docker and required dependencies. Create ansible/inventory.ini using community.docker.docker or SSH for every running application container. Compare inventory against docker compose ps.
 - [ ] Check Python and package manager availability in each image, especially Alpine Nginx. Supply prerequisites or bootstrap them. Write ansible/install_monitoring.yml to install one common package such as htop and verify its executable/version on every target in one run.

@@ -132,7 +132,7 @@ The following setup targets PowerShell 7 on the Module 1 feature branch. See the
 * **Python:** `3.12+` (verified on `3.13.7` for backend API and `pytest`)
 * **Node.js:** `^22.22.3 || ^24.15.0 || >=26.0.0` (required by `@angular/cli@22.2.3`; earlier 24.x releases such as `24.12.0` are rejected by Angular CLI)
 * **Dataset** — [Source, data dictionary and reproducible splits](dataset/README.md). Flask uses the saved bundle in ml-service/models/.
-* **PHP 8.4 and Composer 2** — [API setup and endpoints](backend-php/README.md). PHP handles sessions, private SQLite history and Flask inference. The current Angular demo still connects to Flask until Module 3. Use synthetic records and throwaway credentials only.
+* **PHP 8.4 and Composer 2** — [API setup and endpoints](backend-php/README.md). PHP handles sessions, private SQLite history and Flask inference. Angular signs in through PHP and saves each assessment to the signed-in user's history. Use synthetic records and throwaway credentials only.
 
 ```bash
 git clone --branch feature/reconcile-capstone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
@@ -161,16 +161,16 @@ cd frontend && npm run lint && npm run typecheck && npm test -- --watch=false &&
 
 ### Run with Docker Compose
 ```bash
-# Validate Compose configuration
+cp .env.example .env          # documented ports, cookie and service settings
 docker compose config --quiet
-
-# Build and start both containers (internal backend on :5000, frontend proxy on :8081)
-docker compose up --build -d
+docker compose up --build -d  # ml (Flask, private) -> api (PHP + SQLite volume) -> web (Nginx + Angular)
 docker compose ps
 
-# Verify proxied API health check
+# Only the web entry point is published. /api is routed to PHP, which calls Flask internally.
 curl http://localhost:8081/api/health
 ```
+
+Local development without Docker: run Flask (`ml-service/app.py`, port 5000), PHP (`cd backend-php && php -S 127.0.0.1:8000 -t public public/index.php`) and `cd frontend && npm start`. The Angular dev proxy sends `/api` to PHP on port 8000, so the browser stays same-origin and no CORS configuration is needed.
 
 ---
 
@@ -201,16 +201,18 @@ docker compose ps
 
 - Angular UI: `http://127.0.0.1:8081/`
 - Nginx `/api` proxy: `http://127.0.0.1:8081/api/health`
-- Compose services: `backend` (Flask) and `frontend` (Nginx-served Angular)
+- Compose services: `ml` (Flask), `api` (PHP + SQLite on the `screener-data` volume) and `web` (Nginx-served Angular), on the `screener` bridge network
 
-The backend is on the private Compose network at port 5000; it is not published directly to the host. The frontend publishes host port 8081 (8080 was occupied on the team computer). Docker health checks wait for `/health` before the frontend is started as dependent.
+Flask and PHP are on the private Compose network and are not published to the host. `web` publishes `WEB_PORT` (default 8081). Health checks gate startup in the order ml, api, web, and images are tagged `${IMAGE_VERSION}` (default v1.0.0).
 
 Deployment artifacts:
 
 - `ml-service/Dockerfile`
+- `backend-php/Dockerfile`
+- `.env.example`
 - `frontend/Dockerfile`
 - `frontend/nginx.conf`
-- `compose.yml`
+- `compose.yaml`
 - `.dockerignore`
 - `.github/workflows/ci.yml`
 - `docs/deployment_verification.md`

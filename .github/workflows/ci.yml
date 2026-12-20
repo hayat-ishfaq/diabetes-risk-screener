@@ -1,9 +1,9 @@
 name: Compose validation
 on:
   push:
-    paths: ['compose.yml', '.dockerignore', '**/Dockerfile', 'frontend/nginx.conf']
+    paths: ['compose.yaml', '.env.example', '.dockerignore', '**/.dockerignore', '**/Dockerfile', 'frontend/nginx.conf']
   pull_request:
-    paths: ['compose.yml', '.dockerignore', '**/Dockerfile', 'frontend/nginx.conf']
+    paths: ['compose.yaml', '.env.example', '.dockerignore', '**/.dockerignore', '**/Dockerfile', 'frontend/nginx.conf']
 permissions:
   contents: read
 jobs:
@@ -18,13 +18,21 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Validate Compose configuration
-        run: docker compose config --quiet
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
 
       - name: Build backend image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ml-service/Dockerfile
+          push: false
+
+      - name: Build PHP API image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend-php
           push: false
 
       - name: Build frontend image

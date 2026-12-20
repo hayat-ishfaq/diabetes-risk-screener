@@ -1,19 +1,50 @@
+name: diabetes-risk-screener
+
 services:
-  backend:
+  ml:
+    image: screener-ml:${IMAGE_VERSION:-v1.0.0}
     build:
       context: .
       dockerfile: ml-service/Dockerfile
     expose:
       - "5000"
+    networks: [screener]
     restart: unless-stopped
 
-  frontend:
+  api:
+    image: screener-api:${IMAGE_VERSION:-v1.0.0}
+    build:
+      context: backend-php
+    environment:
+      ML_URL: ${ML_URL:-http://ml:5000}
+      DB_PATH: ${DB_PATH:-/var/lib/screener/screenings.sqlite}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    expose:
+      - "80"
+    volumes:
+      - screener-data:/var/lib/screener
+    networks: [screener]
+    depends_on:
+      ml:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: screener-web:${IMAGE_VERSION:-v1.0.0}
     build:
       context: .
       dockerfile: frontend/Dockerfile
     ports:
-      - "8081:80"
+      - "${WEB_PORT:-8081}:80"
+    networks: [screener]
     depends_on:
-      backend:
+      api:
         condition: service_healthy
     restart: unless-stopped
+
+networks:
+  screener:
+    driver: bridge
+
+volumes:
+  screener-data:
