@@ -1,0 +1,18 @@
+[
+  {
+    "threshold": 0.25,
+    "probabilities": [
+      0.4611978680068237,
+      0.5388021319931763
+    ],
+    "prediction": 1
+  },
+  {
+    "threshold": 0.75,
+    "probabilities": [
+      0.4611978680068237,
+      0.5388021319931763
+    ],
+    "prediction": 0
+  }
+]

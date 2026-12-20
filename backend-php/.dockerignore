@@ -1,0 +1,12 @@
+vendor/
+var/
+build/
+tests/
+.phpunit*
+*.sqlite
+.env
+.env.*
+*.pem
+*.key
+*.log
+README.md

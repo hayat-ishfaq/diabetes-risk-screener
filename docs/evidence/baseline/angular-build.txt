@@ -1,0 +1,17 @@
+> frontend@0.0.0 build
+> ng build
+
+> Building...
+√ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-V7GEZKQP.js    | main          | 355.56 kB |                90.48 kB
+styles-MPZGRDQY.css | styles        | 278 bytes |               278 bytes
+
+                    | Initial total | 355.84 kB |                90.76 kB
+
+Application bundle generation complete. [6.114 seconds] - 2026-12-20T12:24:30.113Z
+
+▲ [WARNING] src/app/app.css exceeded maximum budget. Budget 16.00 kB was not met by 1.53 kB with a total of 17.53 kB.
+
+
+Output location: <repo>\frontend\dist\frontend

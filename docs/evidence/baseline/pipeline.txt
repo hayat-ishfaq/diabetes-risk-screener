@@ -1,0 +1,12 @@
+[*] Loading model bundle from: backend\models\model_bundle.joblib
+[+] Loaded bundle metadata -> Task: classification, Version: 2.0-calibrated, Features: 28
+[*] Loading test payload from: backend\test_payload.json
+[+] Reconstructed 1-row DataFrame with shape: (1, 28)
+
+--- INFERENCE RESULTS ---
+Binary Prediction (0=No Diabetes, 1=Diabetes): 0
+Class Probabilities -> No Diabetes (0): 0.8188 (81.88%)
+                    -> Diabetes (1):    0.1812 (18.12%)
+-------------------------
+
+PASS: local inference
