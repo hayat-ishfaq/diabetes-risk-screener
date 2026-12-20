@@ -1,8 +1,10 @@
 # Calibrated Diabetes Risk Screener
 
-A full-stack, calibrated, and explainable clinical machine learning application for Type-2 diabetes risk screening, 4-stage risk stratification, and interactive threshold control on a 100,000-patient cohort.
+A full-stack, calibrated, and explainable clinical machine learning application for Type-2 diabetes risk screening, 4-stage risk stratification, and interactive threshold control on 100,000 synthetic records.
 
-[![Full-stack CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ci.yml/badge.svg)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ci.yml)
+[![PHP CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/backend-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/backend-ci.yml)
+[![Angular CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/frontend-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/frontend-ci.yml)
+[![ML CI](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ml-ci.yml/badge.svg?branch=feature%2Freconcile-capstone)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/ml-ci.yml)
 [![Pages Deployment](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/pages.yml/badge.svg)](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/workflows/pages.yml)
 
 ---
@@ -47,7 +49,7 @@ All benchmark experiments are reproducible end-to-end in [`notebooks/DevOps_upda
 | **XGBoost** | 91.75% | 99.38% | 86.79% | 92.66% | 94.02% | 0.0687 | 0.0231 |
 | **Logistic Regression** | 86.09% | 87.57% | **89.53%** | 88.54% | 93.37% | 0.1013 | 0.1048 |
 
-* **Deployed Production Bundle (`backend/export_bundle.py`):** Uses a single prefit `RandomForestClassifier(n_estimators=250, max_depth=15)` + held-out `CalibratedClassifierCV(..., method='isotonic')` (`15.40 MB`), achieving **91.98% Accuracy**, **92.84% F1**, **0.9420 ROC-AUC**, **0.0664 Brier** (vs. `0.0682` uncalibrated), and **0.0066 ECE** (vs. `0.0273` uncalibrated — a **4.1× reduction in calibration error**).
+* **Deployed Production Bundle (`ml-service/export_bundle.py`):** Uses a single prefit `RandomForestClassifier(n_estimators=250, max_depth=15)` + held-out `CalibratedClassifierCV(..., method='isotonic')` (`15.40 MB`), achieving **91.98% Accuracy**, **92.84% F1**, **0.9420 ROC-AUC**, **0.0664 Brier** (vs. `0.0682` uncalibrated), and **0.0066 ECE** (vs. `0.0273` uncalibrated — a **4.1× reduction in calibration error**).
 
 ### B. Pairwise McNemar's Statistical Significance Summary (Selected Key Pairs)
 
@@ -124,32 +126,37 @@ Our methodological extensions are grounded in peer-reviewed ML and clinical lite
 
 ## 5. Local Execution & Verification Commands
 
+The following setup targets PowerShell 7 on the Module 1 feature branch. See the [PHP server instructions](backend-php/README.md) to test the API separately.
+
 ### Prerequisites & Setup
 * **Python:** `3.12+` (verified on `3.13.7` for backend API and `pytest`)
 * **Node.js:** `^22.22.3 || ^24.15.0 || >=26.0.0` (required by `@angular/cli@22.2.3`; earlier 24.x releases such as `24.12.0` are rejected by Angular CLI)
-* **Dataset (for notebook execution only):** `data/train_diabetes.csv` and `data/test_diabetes.csv` are gitignored and not included in the repository. Backend API inference uses the pre-exported `backend/models/model_bundle.joblib`.
+* **Dataset** — [Source, data dictionary and reproducible splits](dataset/README.md). Flask uses the saved bundle in ml-service/models/.
+* **PHP 8.4 and Composer 2** — [API setup and endpoints](backend-php/README.md). PHP handles sessions, private SQLite history and Flask inference. The current Angular demo still connects to Flask until Module 3. Use synthetic records and throwaway credentials only.
 
 ```bash
-git clone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
+git clone --branch feature/reconcile-capstone https://github.com/hayat-ishfaq/diabetes-risk-screener.git
 cd diabetes-risk-screener
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r backend/requirements.txt
-cd frontend && npm install && cd ..
+pip install -r ml-service/requirements.txt
+python dataset/prepare.py
+cd frontend && npm ci && cd ..
+cd backend-php && composer install && composer analyse && composer test && cd ..
 ```
 
 ### Run Locally (Backend + Frontend + Tests)
 ```bash
 # Terminal 1: Start Flask REST API (http://127.0.0.1:5000)
-.\.venv\Scripts\python.exe backend/app.py
+.\.venv\Scripts\python.exe ml-service/app.py
 
 # Terminal 2: Start Angular UI with /api proxy (http://localhost:4200)
 cd frontend && npm start
 
 # Terminal 3: Verification Suite
-.\.venv\Scripts\python.exe -m pytest -v backend/tests
-.\.venv\Scripts\python.exe backend/test_pipeline.py
-cd frontend && npm test -- --watch=false && npm run build
+.\.venv\Scripts\python.exe -m pytest -v ml-service/tests
+.\.venv\Scripts\python.exe ml-service/test_pipeline.py
+cd frontend && npm run lint && npm run typecheck && npm test -- --watch=false && npm run build
 ```
 
 ### Run with Docker Compose
@@ -170,7 +177,7 @@ curl http://localhost:8081/api/health
 ## 6. Screenshot Evidence (`docs/`)
 
 1. **Local UI Prediction Result:** [`docs/screenshot_local_ui_prediction.png`](docs/screenshot_local_ui_prediction.png)
-2. **GitHub Actions CI Workflow:** [`docs/screenshot_github_actions_ci.png`](docs/screenshot_github_actions_ci.png) & [`docs/screenshot_github_actions_ci_run_detail.png`](docs/screenshot_github_actions_ci_run_detail.png)
+2. [Independent CI verification and artifacts](docs/module1.md) · [PHP screenshot](docs/evidence/ci-50626518978.png) · [Angular screenshot](docs/evidence/ci-50626285368.png)
 3. **Live GitHub Pages Deployment:** [`docs/screenshot_github_pages_site.png`](docs/screenshot_github_pages_site.png)
 
 ---
@@ -200,7 +207,7 @@ The backend is on the private Compose network at port 5000; it is not published 
 
 Deployment artifacts:
 
-- `backend/Dockerfile`
+- `ml-service/Dockerfile`
 - `frontend/Dockerfile`
 - `frontend/nginx.conf`
 - `compose.yml`
@@ -208,6 +215,6 @@ Deployment artifacts:
 - `.github/workflows/ci.yml`
 - `docs/deployment_verification.md`
 
-GitHub Actions runs on push and pull request to `main`: pytest backend tests, Angular tests/build, Compose syntax validation, and backend/frontend Docker image builds.
+GitHub Actions runs on push and pull request to `main`: pytest backend tests, Angular tests/build, Compose syntax validation, and ml-service/frontend Docker image builds.
 
 **Evidence scope:** a successful image build proves that the configured source produces buildable container images in the environment. It does not alone prove model accuracy, clinical validity, production readiness, public deployment, or continuous deployment.
