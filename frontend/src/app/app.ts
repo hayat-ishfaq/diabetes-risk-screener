@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { PredictionService, PredictionResponse, HealthResponse } from './prediction.service';
+import { PredictionService, PredictionResponse, HealthResponse, UserProfile, ScreeningSummary, ScreeningDetail } from './prediction.service';
 import { FEATURE_SCHEMA, FEATURE_GROUPS, FeatureMetadata, SAMPLE_PATIENT_PAYLOAD, BORDERLINE_PATIENT_PAYLOAD } from './feature-schema';
 
 @Component({
@@ -26,11 +26,18 @@ export class App implements OnInit {
 
   selectedGroup: string = 'ALL';
   activePreset: 'default' | 'sample' | 'borderline' = 'default';
-  activeView: 'landing' | 'screener' | 'auth' = 'landing';
+  activeView: 'landing' | 'screener' | 'auth' | 'history' = 'landing';
   authMode: 'login' | 'signup' = 'login';
   authForm!: FormGroup;
   authError: string | null = null;
-  currentUser: { name: string; email: string; role: string } | null = null;
+  authBusy = false;
+  currentUser: UserProfile | null = null;
+  history: ScreeningSummary[] = [];
+  historyLoading = false;
+  historyError: string | null = null;
+  selectedScreening: ScreeningDetail | null = null;
+  detailError: string | null = null;
+  savedId: number | null = null;
   threshold = 0.5;
   predictionResult: PredictionResponse | null = null;
   errorMessage: string | null = null;
@@ -45,29 +52,39 @@ export class App implements OnInit {
   private initAuthForm(): void {
     this.authForm = this.fb.group({
       name: [''],
-      role: ['Clinician / Researcher'],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      password: ['', [Validators.required, Validators.minLength(8)]]
     });
   }
 
   private restoreSession(): void {
-    try {
-      const raw = localStorage.getItem('glycocare_session');
-      if (raw) {
-        this.currentUser = JSON.parse(raw);
+    this.predictionService.getSession().subscribe({
+      next: (user) => {
+        this.currentUser = user;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.currentUser = null;
+        this.cdr.detectChanges();
       }
-    } catch {
-      this.currentUser = null;
-    }
+    });
   }
 
-  setView(view: 'landing' | 'screener' | 'auth', mode?: 'login' | 'signup'): void {
+  setView(view: 'landing' | 'screener' | 'auth' | 'history', mode?: 'login' | 'signup'): void {
+    if (view === 'history' && !this.currentUser) {
+      view = 'auth';
+      mode = 'login';
+      this.authError = 'Sign in to view your saved screenings.';
+    } else {
+      this.authError = null;
+    }
     this.activeView = view;
     if (mode) {
       this.authMode = mode;
     }
-    this.authError = null;
+    if (view === 'history') {
+      this.loadHistory();
+    }
     this.cdr.detectChanges();
   }
 
@@ -80,12 +97,13 @@ export class App implements OnInit {
   onAuthSubmit(): void {
     if (this.authForm.invalid) {
       this.authForm.markAllAsTouched();
-      this.authError = 'Please enter a valid email and a password of at least 6 characters.';
+      this.authError = 'Please enter a valid email and a password of at least 8 characters.';
       return;
     }
 
-    const { name, role, email, password } = this.authForm.getRawValue();
+    const { name, email, password } = this.authForm.getRawValue();
     const cleanEmail = String(email).trim().toLowerCase();
+    let request;
 
     if (this.authMode === 'signup') {
       const cleanName = String(name || '').trim();
@@ -93,58 +111,103 @@ export class App implements OnInit {
         this.authError = 'Please enter your full name to create an account.';
         return;
       }
-      const user = { name: cleanName, email: cleanEmail, role: String(role || 'Clinician') };
-      try {
-        localStorage.setItem(`glycocare_user_${cleanEmail}`, JSON.stringify({ ...user, password }));
-        localStorage.setItem('glycocare_session', JSON.stringify(user));
-      } catch {
-        // Ignore storage quota errors in restricted browsers
+      request = this.predictionService.register(cleanName, cleanEmail, String(password));
+    } else {
+      request = this.predictionService.login(cleanEmail, String(password));
+    }
+
+    this.authBusy = true;
+    request.subscribe({
+      next: (user) => {
+        this.authBusy = false;
+        this.currentUser = user;
+        this.authError = null;
+        this.authForm.patchValue({ password: '' });
+        this.activeView = 'screener';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.authBusy = false;
+        this.authError = this.describeAuthError(err);
+        this.cdr.detectChanges();
       }
-      this.currentUser = user;
-      this.authError = null;
-      this.activeView = 'screener';
-      this.cdr.detectChanges();
-      return;
-    }
+    });
+  }
 
-    let matchedUser: { name: string; email: string; role: string; password?: string } | null = null;
-    try {
-      const saved = localStorage.getItem(`glycocare_user_${cleanEmail}`);
-      if (saved) {
-        matchedUser = JSON.parse(saved);
-      }
-    } catch {
-      matchedUser = null;
-    }
-
-    if (matchedUser && matchedUser.password !== password) {
-      this.authError = 'Incorrect password for this local demo account.';
-      return;
-    }
-
-    const sessionUser = matchedUser
-      ? { name: matchedUser.name, email: matchedUser.email, role: matchedUser.role }
-      : { name: cleanEmail.split('@')[0], email: cleanEmail, role: 'Clinician / Demo' };
-
-    try {
-      localStorage.setItem('glycocare_session', JSON.stringify(sessionUser));
-    } catch {
-      // Ignore storage errors
-    }
-    this.currentUser = sessionUser;
-    this.authError = null;
-    this.activeView = 'screener';
-    this.cdr.detectChanges();
+  private describeAuthError(err: { status?: number; error?: { error?: string } }): string {
+    if (err.status === 401) return 'Incorrect email or password.';
+    if (err.status === 409) return 'An account with this email already exists.';
+    if (err.status === 400 && err.error?.error) return err.error.error;
+    if (!err.status || err.status >= 500) return 'The account service is unreachable. Try again shortly.';
+    return err.error?.error || 'Authentication failed.';
   }
 
   logout(): void {
+    this.predictionService.logout().subscribe({
+      complete: () => this.clearSignedInState(),
+      error: () => this.clearSignedInState()
+    });
+  }
+
+  private clearSignedInState(): void {
     this.currentUser = null;
-    try {
-      localStorage.removeItem('glycocare_session');
-    } catch {
-      // Ignore storage errors
+    this.history = [];
+    this.selectedScreening = null;
+    this.predictionResult = null;
+    this.savedId = null;
+    if (this.activeView === 'history') {
+      this.activeView = 'landing';
     }
     this.cdr.detectChanges();
+  }
+
+  loadHistory(): void {
+    this.historyLoading = true;
+    this.historyError = null;
+    this.selectedScreening = null;
+    this.predictionService.listScreenings().subscribe({
+      next: (rows) => {
+        this.history = rows;
+        this.historyLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.historyLoading = false;
+        if (err.status === 401) {
+          this.currentUser = null;
+          this.setView('auth', 'login');
+          this.authError = 'Your session has expired. Please sign in again.';
+          return;
+        }
+        this.historyError = 'Saved screenings could not be loaded.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  openScreening(id: number): void {
+    this.detailError = null;
+    this.predictionService.getScreening(id).subscribe({
+      next: (detail) => {
+        this.selectedScreening = detail;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.selectedScreening = null;
+        this.detailError = err.status === 404 ? 'That screening was not found.' : 'The screening could not be loaded.';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  closeScreening(): void {
+    this.selectedScreening = null;
+    this.detailError = null;
+    this.cdr.detectChanges();
+  }
+
+  screeningRisk(detail: ScreeningDetail): number {
+    return Math.round((detail.result.probabilities?.[1] ?? 0) * 1000) / 10;
   }
 
   private initForm(): void {
@@ -247,8 +310,15 @@ export class App implements OnInit {
       return;
     }
 
+    if (!this.currentUser) {
+      this.setView('auth', 'login');
+      this.authError = 'Sign in to run an assessment. Each result is saved to your private history.';
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = null;
+    this.savedId = null;
     this.cdr.detectChanges();
 
     const rawValues = this.form.getRawValue();
@@ -268,6 +338,7 @@ export class App implements OnInit {
       next: (response) => {
         this.isLoading = false;
         this.predictionResult = response;
+        this.savedId = response.id ?? null;
         this.backendOnline = true;
         this.cdr.detectChanges();
 
@@ -282,12 +353,19 @@ export class App implements OnInit {
         this.isLoading = false;
         if (err.status === 400 && err.error?.details) {
           this.errorMessage = `Validation error from API: ${JSON.stringify(err.error.details)}`;
-        } else if ([0, 404, 405, 502, 504].includes(err.status)) {
+        } else if (err.status === 401) {
+          this.currentUser = null;
+          this.setView('auth', 'login');
+          this.authError = 'Your session has expired. Please sign in again.';
+          return;
+        } else if (err.status === 400 && err.error?.error) {
+          this.errorMessage = `Validation error from API: ${err.error.error}`;
+        } else if ([0, 404, 405, 502, 503, 504].includes(err.status)) {
           this.backendOnline = false;
           this.errorMessage =
             'Clinical inference API is unreachable (received HTTP ' +
             err.status +
-            '). Start Docker Compose or run Flask (backend/app.py) on port 5000, then open http://localhost:4200.';
+            '). The assessment was not saved. Start Docker Compose, or run Flask (ml-service/app.py) and the PHP API, then retry.';
         } else {
           this.errorMessage =
             err.error?.error || 'An unexpected error occurred while running the assessment.';

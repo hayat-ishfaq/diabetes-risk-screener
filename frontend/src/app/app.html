@@ -20,6 +20,11 @@
         <button type="button" class="nav-link" [class.active]="activeView === 'screener'" (click)="setView('screener')">
           Risk Screener
         </button>
+        @if (currentUser) {
+          <button type="button" class="nav-link" id="history-nav-btn" [class.active]="activeView === 'history'" (click)="setView('history')">
+            My Screenings
+          </button>
+        }
         @if (!currentUser) {
           <button type="button" class="nav-link" [class.active]="activeView === 'auth' && authMode === 'login'" (click)="setView('auth', 'login')">
             Sign In
@@ -29,7 +34,7 @@
           </button>
         } @else {
           <span class="user-badge" title="{{ currentUser.email }}">
-            {{ currentUser.name }} · {{ currentUser.role }}
+            {{ currentUser.name }}
           </span>
           <button type="button" class="nav-link" (click)="logout()">
             Sign Out
@@ -42,7 +47,7 @@
           class="status-pill"
           [class.online]="backendOnline === true"
           [class.offline]="backendOnline === false"
-          title="Flask inference API at /api"
+          title="PHP API at /api"
         >
           <span class="status-dot"></span>
           <span>
@@ -178,7 +183,7 @@
           {{ authMode === 'login' ? 'Sign in to Calibrated Diabetes Risk Screener' : 'Create Account — Calibrated Diabetes Risk Screener' }}
         </h1>
         <p class="auth-sub">
-          {{ authMode === 'login' ? 'Access the 28-biomarker screening workspace with your local clinician profile.' : 'Register a local demo profile to personalize your screening session.' }}
+          {{ authMode === 'login' ? 'Access the 28-biomarker screening workspace with your account. Results are saved to your private history.' : 'Create an account to run assessments and keep a private history of saved screenings.' }}
         </p>
 
         @if (authError) {
@@ -193,15 +198,6 @@
               <label for="auth-name" class="field-label">Full Name <span class="req">*</span></label>
               <input id="auth-name" type="text" formControlName="name" class="input-control" placeholder="Dr. Ayesha Khan" />
             </div>
-
-            <div class="field-box">
-              <label for="auth-role" class="field-label">Role / Department</label>
-              <select id="auth-role" formControlName="role" class="input-control select-control">
-                <option value="Clinician / Researcher">Clinician / Researcher</option>
-                <option value="Endocrinology Screening">Endocrinology Screening</option>
-                <option value="Academic Reviewer">Academic Reviewer</option>
-              </select>
-            </div>
           }
 
           <div class="field-box">
@@ -211,22 +207,77 @@
 
           <div class="field-box">
             <label for="auth-password" class="field-label">Password <span class="req">*</span></label>
-            <input id="auth-password" type="password" formControlName="password" class="input-control" placeholder="Minimum 6 characters" />
+            <input id="auth-password" type="password" formControlName="password" class="input-control" placeholder="Minimum 8 characters" autocomplete="current-password" />
           </div>
 
-          <button type="submit" class="btn btn-primary auth-submit-btn">
+          <button type="submit" class="btn btn-primary auth-submit-btn" [disabled]="authBusy">
             {{ authMode === 'login' ? 'Sign In & Open Screener' : 'Create Account & Open Screener' }}
           </button>
         </form>
 
         <div class="auth-footer">
           <p class="auth-demo-note">
-            Local browser session only (stored in <code>localStorage</code>); no external authentication server is required.
+            Accounts are stored by the PHP API with hashed passwords. Use synthetic demo data only.
           </p>
           <button type="button" class="btn btn-ghost" (click)="setView('screener')">
-            Continue as Guest to Risk Screener
+            Back to Risk Screener
           </button>
         </div>
+      </section>
+    </main>
+  }
+
+  @if (activeView === 'history') {
+    <main class="auth-shell">
+      <section class="auth-card" aria-label="Saved screenings" style="max-width: 760px; width: 100%">
+        <h1 class="auth-title">My saved screenings</h1>
+        @if (historyLoading) {
+          <p class="auth-sub" id="history-loading">Loading your screenings…</p>
+        } @else if (historyError) {
+          <div class="notice notice-error" role="alert"><span>{{ historyError }}</span></div>
+          <button type="button" class="btn btn-ghost" (click)="loadHistory()">Retry</button>
+        } @else if (selectedScreening) {
+          <div id="screening-detail">
+            <p class="auth-sub">
+              Screening #{{ selectedScreening.id }} · {{ selectedScreening.created_at }} UTC · model {{ selectedScreening.model_version }}
+            </p>
+            <p><strong>Risk probability:</strong> {{ screeningRisk(selectedScreening) }}%
+              · <strong>Decision:</strong> {{ selectedScreening.result.prediction === 1 ? 'Elevated risk' : 'Lower risk' }}
+              (threshold {{ selectedScreening.result.threshold }})</p>
+            @if (selectedScreening.result.stage_assessment) {
+              <p><strong>Stage:</strong> {{ selectedScreening.result.stage_assessment.predicted_stage }}</p>
+            }
+            @if (selectedScreening.result.shap_contributions?.length) {
+              <ul>
+                @for (c of selectedScreening.result.shap_contributions!; track c.feature) {
+                  <li>{{ formatFeatureName(c.feature) }}: {{ c.direction === 'increases_risk' ? 'raises' : 'lowers' }} risk ({{ c.shap_value }})</li>
+                }
+              </ul>
+            }
+            <p class="auth-demo-note">{{ selectedScreening.result.disclaimer }}</p>
+            <button type="button" class="btn btn-ghost" (click)="closeScreening()">Back to list</button>
+          </div>
+        } @else if (history.length === 0) {
+          <p class="auth-sub" id="history-empty">No saved screenings yet. Run an assessment and it is saved here automatically.</p>
+          <button type="button" class="btn btn-primary" (click)="setView('screener')">Open Risk Screener</button>
+        } @else {
+          @if (detailError) {
+            <div class="notice notice-error" role="alert"><span>{{ detailError }}</span></div>
+          }
+          <table id="history-table" style="width: 100%; border-collapse: collapse">
+            <thead><tr><th align="left">ID</th><th align="left">Saved (UTC)</th><th align="left">Model</th><th></th></tr></thead>
+            <tbody>
+              @for (row of history; track row.id) {
+                <tr>
+                  <td>#{{ row.id }}</td>
+                  <td>{{ row.created_at }}</td>
+                  <td>{{ row.model_version }}</td>
+                  <td><button type="button" class="btn btn-ghost btn-sm" (click)="openScreening(row.id)">View</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       </section>
     </main>
   }
@@ -484,6 +535,12 @@
             [class.risk-moderate]="riskCategory === 'Moderate'"
             [class.risk-low]="riskCategory === 'Low'"
           >
+            @if (savedId !== null) {
+              <div class="notice" id="save-confirmation" role="status">
+                <span>Saved to your history as screening #{{ savedId }}.</span>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="setView('history')">View history</button>
+              </div>
+            }
             <div class="report-header">
               <div class="report-headline">
                 <div class="report-badges">
