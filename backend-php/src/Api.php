@@ -12,6 +12,10 @@ final class Api
     public function __construct(private PDO $db, private Closure $model)
     {
         $db->exec('PRAGMA foreign_keys=ON');
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() >= 1) {
+            return;
+        }
+        $db->beginTransaction();
         $db->exec('CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL,
             name TEXT NOT NULL, password_hash TEXT NOT NULL
@@ -22,6 +26,8 @@ final class Api
             inputs TEXT NOT NULL, result TEXT NOT NULL
         )');
         $db->exec('CREATE INDEX IF NOT EXISTS by_owner ON screenings(owner, id)');
+        $db->exec('PRAGMA user_version=1');
+        $db->commit();
     }
 
     /** @param array<string,mixed> $body
@@ -57,6 +63,15 @@ final class Api
             if (!isset($result['prediction'], $result['probabilities'][1], $result['threshold'],
                 $result['stage_assessment']['predicted_stage'], $result['shap_contributions'])) {
                 throw new ApiError(502, 'Incomplete model response');
+            }
+            $threshold = $body['threshold'] ?? 0.5;
+            $probs = $result['probabilities'];
+            if (!is_array($probs) || !array_is_list($probs) || count($probs) !== 2
+                || !self::probability($probs[0]) || !self::probability($probs[1])
+                || abs($probs[0] + $probs[1] - 1.0) > 1e-6
+                || $result['threshold'] !== $threshold
+                || $result['prediction'] !== (int)($probs[1] >= $threshold)) {
+                throw new ApiError(502, 'Inconsistent model response');
             }
             $q = $this->db->prepare('INSERT INTO screenings(owner, model_version, inputs, result) VALUES (?,?,?,?)');
             $q->execute([$owner, $health['model_version'], json_encode($body, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
@@ -114,6 +129,11 @@ final class Api
         unset($user['password_hash']);
         $session['user'] = $user;
         return $user;
+    }
+
+    private static function probability(mixed $value): bool
+    {
+        return (is_int($value) || is_float($value)) && $value >= 0 && $value <= 1;
     }
 
     /** @param array<string,mixed> $body */
