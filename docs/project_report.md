@@ -29,7 +29,7 @@ Status key: **Done** is verified; **Written** exists but has not been run; **Ope
 - External checks: [22/22 API checks](evidence/aws_external_api_check.txt), 2/2 browser tests ([screenshot](evidence/aws_live_ui_saved_screening.png)), [restart persistence](evidence/aws_restart_persistence.txt).
 - Measured: cold build and start 104.7 s, prediction latency median 0.392 s (30 trials, measured on the host; [raw CSV](evidence/aws_measurements.csv)).
 - Release: after the merge to `main` the host was moved to `main` at `91128fd` ([status](evidence/aws_main_release_status.txt)); the same 22 API checks [pass again](evidence/aws_main_release_api_check.txt). The measurements above were taken on the earlier feature-branch build.
-- Caveats: HTTP only, and the browser screenshot is headless (no address bar).
+- A [browser capture with the address bar](evidence/aws_live_browser_address_bar.png) shows the live site with the API connected (landing page only). Caveat: HTTP only.
 
 ## Module 5: Ansible and paper (Ansible done; paper open)
 - [Run 1](evidence/aws_ansible_run1.txt) and [run 2](evidence/aws_ansible_run2.txt) on the EC2 host: failed=0 and unreachable=0 for all three containers, and changed=0 on run 2. htop 3.4.1 (Flask, PHP) and 3.3.0 (Nginx Alpine) verified. Run 1 was not from a pristine state, because an earlier aborted attempt had already installed some packages.

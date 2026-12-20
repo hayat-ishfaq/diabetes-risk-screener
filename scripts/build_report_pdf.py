@@ -23,6 +23,7 @@ figs = [
     ("Module 3: saved screening in the real browser (local, Angular to PHP to Flask)", "evidence/e_ui_saved_screening_detail.png"),
     ("Module 4: EC2 instance details", "evidence/aws_7_instance_running.png"),
     ("Module 4: inbound security group rules (administrator IP redacted)", "evidence/aws_4_inbound_rules_storage.png"),
+    ("Module 4: live site in a desktop browser, address bar visible", "evidence/aws_live_browser_address_bar.png"),
     ("Module 4: live application on EC2, saved screening", "evidence/aws_live_ui_saved_screening.png"),
 ]
 body = markdown.markdown(md, extensions=["tables"])
