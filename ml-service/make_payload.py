@@ -1,9 +1,9 @@
 """
 Generate a test JSON payload for model inference.
 
-Extracts the 28 raw feature values from data/sample_inputs.csv
-using the feature order defined in backend/models/model_bundle.joblib,
-handles any NaNs, and saves the output to backend/test_payload.json.
+Extracts the 28 raw feature values from dataset/sample_inputs.csv
+using the feature order defined in ml-service/models/model_bundle.joblib,
+handles any NaNs, and saves the output to ml-service/test_payload.json.
 """
 
 import os
@@ -13,9 +13,9 @@ import pandas as pd
 
 
 def make_payload():
-    bundle_path = os.path.join("backend", "models", "model_bundle.joblib")
-    sample_path = os.path.join("data", "sample_inputs.csv")
-    payload_path = os.path.join("backend", "test_payload.json")
+    bundle_path = os.path.join("ml-service", "models", "model_bundle.joblib")
+    sample_path = os.path.join("dataset", "sample_inputs.csv")
+    payload_path = os.path.join("ml-service", "test_payload.json")
 
     print(f"[*] Loading model bundle from: {bundle_path}")
     bundle = joblib.load(bundle_path)

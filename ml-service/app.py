@@ -20,7 +20,7 @@ app = Flask(__name__)
 # Load model bundle at startup
 bundle_path = os.path.join(os.path.dirname(__file__), "models", "model_bundle.joblib")
 if not os.path.exists(bundle_path):
-    bundle_path = os.path.join("backend", "models", "model_bundle.joblib")
+    bundle_path = os.path.join("ml-service", "models", "model_bundle.joblib")
 
 print(f"[*] Initializing Flask API; loading model bundle from: {bundle_path}")
 bundle = joblib.load(bundle_path)

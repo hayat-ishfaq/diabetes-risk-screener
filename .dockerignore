@@ -23,17 +23,20 @@ frontend/.angular
 
 # Datasets (keep out of Docker build context)
 data/
+dataset/
+backend-php/vendor/
+backend-php/var/
 *.csv
 
 # Research artifacts not needed by runtime containers
 notebooks/
 docs/
 figures/
-overleaf_access_upload/
+paper/
 overleaf_access_upload.zip
 paper_draft.tex
 artifacts/
 
 # Explicitly keep the trained model bundle required by the backend
-!backend/models/
-!backend/models/model_bundle.joblib
+!ml-service/models/
+!ml-service/models/model_bundle.joblib

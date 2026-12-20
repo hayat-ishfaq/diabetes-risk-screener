@@ -3,7 +3,7 @@ Automated API tests for the Flask backend.
 
 Test Suite:
 1. GET '/health' returns 200 OK, feature count = 28, and calibration/capability flags.
-2. POST '/predict' with 'backend/test_payload.json' returns 200 OK with calibrated probabilities,
+2. POST '/predict' with 'ml-service/test_payload.json' returns 200 OK with calibrated probabilities,
    SHAP feature contributions, and multiclass stage assessment.
 3. POST '/predict' supports custom decision threshold and rejects invalid thresholds with 400.
 4. POST '/predict' missing a required key returns 400 Bad Request.
@@ -14,7 +14,7 @@ import os
 import json
 from pathlib import Path
 import pytest
-from backend.app import app
+from app import app
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs" / "evidence"
@@ -60,8 +60,8 @@ def client():
 
 @pytest.fixture
 def valid_payload():
-    """Load valid test payload from backend/test_payload.json."""
-    payload_path = os.path.join("backend", "test_payload.json")
+    """Load valid test payload from ml-service/test_payload.json."""
+    payload_path = os.path.join("ml-service", "test_payload.json")
     if not os.path.exists(payload_path):
         payload_path = os.path.join(os.path.dirname(__file__), "..", "test_payload.json")
     with open(payload_path, "r", encoding="utf-8") as f:

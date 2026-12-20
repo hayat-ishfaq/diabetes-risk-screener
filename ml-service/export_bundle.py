@@ -1,7 +1,7 @@
 """
 Export Model Bundle for Calibrated Diabetes Risk Screener.
 
-Fits leakage-safe scikit-learn pipelines on data/train_diabetes.csv:
+Fits leakage-safe scikit-learn pipelines on dataset/train_diabetes.csv:
 1. Binary Calibrated Pipeline:
    - ColumnTransformer: StandardScaler (22 numerical) + OneHotEncoder (6 categorical)
    - Base Estimator: RandomForestClassifier(n_estimators=250, max_depth=15, random_state=42)
@@ -10,7 +10,7 @@ Fits leakage-safe scikit-learn pipelines on data/train_diabetes.csv:
 2. Multiclass Risk Staging Pipeline (4 classes: No Diabetes / Pre-Diabetes / Type 2 / Other/Rare):
    - ColumnTransformer + XGBClassifier (balanced sample weights) on diabetes_stage
 
-Saves the bundle to backend/models/model_bundle.joblib (kept <100 MB for GitHub compatibility).
+Saves the bundle to ml-service/models/model_bundle.joblib (kept <100 MB for GitHub compatibility).
 """
 
 import os
@@ -68,11 +68,11 @@ def build_preprocessor(numerical_features, categorical_features) -> ColumnTransf
 
 
 def export_bundle():
-    train_path = os.path.join("data", "train_diabetes.csv")
-    test_path = os.path.join("data", "test_diabetes.csv")
-    models_dir = os.path.join("backend", "models")
+    train_path = os.path.join("dataset", "train_diabetes.csv")
+    test_path = os.path.join("dataset", "test_diabetes.csv")
+    models_dir = os.environ.get("MODEL_OUTPUT_DIR", os.path.join("ml-service", "models"))
     bundle_path = os.path.join(models_dir, "model_bundle.joblib")
-    sample_inputs_path = os.path.join("data", "sample_inputs.csv")
+    sample_inputs_path = os.path.join("dataset", "sample_inputs.csv")
 
     os.makedirs(models_dir, exist_ok=True)
 

@@ -7,6 +7,16 @@ frontend/dist/
 frontend/.angular/
 data/*.csv
 *.csv
+!dataset/diabetes_dataset.csv
 *.log
 *.pkl
 artifacts/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+backend-php/vendor/
+backend-php/var/
+backend-php/.phpunit*
+backend-php/build/

@@ -1,7 +1,7 @@
 """
 Verify direct local model inference using the trained pipeline bundle.
 
-Loads backend/models/model_bundle.joblib and backend/test_payload.json,
+Loads ml-service/models/model_bundle.joblib and ml-service/test_payload.json,
 reconstructs a 1-row pandas DataFrame using the saved feature order,
 executes predict() and predict_proba(), and validates the output.
 """
@@ -13,8 +13,8 @@ import pandas as pd
 
 
 def test_pipeline():
-    bundle_path = os.path.join("backend", "models", "model_bundle.joblib")
-    payload_path = os.path.join("backend", "test_payload.json")
+    bundle_path = os.path.join("ml-service", "models", "model_bundle.joblib")
+    payload_path = os.path.join("ml-service", "test_payload.json")
 
     print(f"[*] Loading model bundle from: {bundle_path}")
     assert os.path.exists(bundle_path), f"Bundle file missing: {bundle_path}"
