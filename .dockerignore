@@ -19,6 +19,7 @@ frontend/.angular
 *.pem
 *.key
 *.log
+*.pkl
 
 # Datasets (keep out of Docker build context)
 data/
