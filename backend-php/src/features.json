@@ -1,0 +1,144 @@
+{
+  "age": {
+    "min": 18,
+    "max": 100
+  },
+  "gender": {
+    "options": [
+      "Female",
+      "Male",
+      "Other"
+    ]
+  },
+  "ethnicity": {
+    "options": [
+      "White",
+      "Black",
+      "Asian",
+      "Hispanic",
+      "Other"
+    ]
+  },
+  "education_level": {
+    "options": [
+      "No formal",
+      "Highschool",
+      "Graduate",
+      "Postgraduate"
+    ]
+  },
+  "income_level": {
+    "options": [
+      "Low",
+      "Lower-Middle",
+      "Middle",
+      "Upper-Middle",
+      "High"
+    ]
+  },
+  "employment_status": {
+    "options": [
+      "Employed",
+      "Unemployed",
+      "Student",
+      "Retired"
+    ]
+  },
+  "smoking_status": {
+    "options": [
+      "Never",
+      "Former",
+      "Current"
+    ]
+  },
+  "alcohol_consumption_per_week": {
+    "min": 0,
+    "max": 30
+  },
+  "physical_activity_minutes_per_week": {
+    "min": 0,
+    "max": 1000
+  },
+  "diet_score": {
+    "min": 0,
+    "max": 10
+  },
+  "sleep_hours_per_day": {
+    "min": 3,
+    "max": 14
+  },
+  "screen_time_hours_per_day": {
+    "min": 0,
+    "max": 20
+  },
+  "family_history_diabetes": {
+    "options": [
+      0,
+      1
+    ]
+  },
+  "hypertension_history": {
+    "options": [
+      0,
+      1
+    ]
+  },
+  "cardiovascular_history": {
+    "options": [
+      0,
+      1
+    ]
+  },
+  "bmi": {
+    "min": 12,
+    "max": 60
+  },
+  "waist_to_hip_ratio": {
+    "min": 0.5,
+    "max": 1.5
+  },
+  "systolic_bp": {
+    "min": 70,
+    "max": 230
+  },
+  "diastolic_bp": {
+    "min": 40,
+    "max": 140
+  },
+  "heart_rate": {
+    "min": 40,
+    "max": 140
+  },
+  "cholesterol_total": {
+    "min": 80,
+    "max": 400
+  },
+  "hdl_cholesterol": {
+    "min": 15,
+    "max": 120
+  },
+  "ldl_cholesterol": {
+    "min": 30,
+    "max": 300
+  },
+  "triglycerides": {
+    "min": 30,
+    "max": 500
+  },
+  "glucose_fasting": {
+    "min": 50,
+    "max": 300
+  },
+  "glucose_postprandial": {
+    "min": 60,
+    "max": 400
+  },
+  "insulin_level": {
+    "min": 1,
+    "max": 50
+  },
+  "hba1c": {
+    "min": 3.5,
+    "max": 14
+  }
+}
