@@ -234,6 +234,7 @@ Live demo (HTTP, synthetic data only, may be stopped after evaluation): http://5
 | --- | --- |
 | Instance and inbound rules | [launch form](docs/evidence/aws_1_launch_ami_name.png), [network and SSH rule](docs/evidence/aws_3_network_ssh_rule.png), [inbound rules](docs/evidence/aws_4_inbound_rules_storage.png), [instance running](docs/evidence/aws_7_instance_running.png) |
 | Compose status and image tags | [compose ps](docs/evidence/aws_compose_ps.txt), [images](docs/evidence/aws_image_tags.txt) |
+| Live browser (address bar visible) | [screenshot](docs/evidence/aws_live_browser_address_bar.png): http://54.252.44.38/ with the API connected |
 | External checks | [API checks](docs/evidence/aws_external_api_check.txt), [live UI](docs/evidence/aws_live_ui_saved_screening.png), [restart persistence](docs/evidence/aws_restart_persistence.txt) |
 | Measurements | [raw CSV](docs/evidence/aws_measurements.csv): build and start 104.7 s, prediction latency median 0.392 s over 30 trials |
 | Ansible | `ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml`: [run 1](docs/evidence/aws_ansible_run1.txt), [run 2 (changed=0)](docs/evidence/aws_ansible_run2.txt). Re-run it after any container is recreated. |
