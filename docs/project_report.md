@@ -11,16 +11,16 @@ Status key: **Done** is verified; **Written** exists but has not been run; **Ope
 - Independent pipelines for PHP, Angular and the model, each with path filters and failure isolation: [docs/module1.md](module1.md).
 - Tests: PHPStan and 5 PHPUnit tests, 12 Angular tests, 8 Python tests (all passing locally on 21 December 2026).
 
-## Module 2: Docker (written)
+## Module 2: Docker (built and passing in CI)
 - Three services in [compose.yaml](../compose.yaml): `ml` (Flask), `api` (PHP and Apache with a SQLite volume) and `web` (Nginx and Angular). It has a named bridge network, health checks, startup order, restart policies and `IMAGE_VERSION` tags.
 - Per-service Dockerfiles and ignore files; configuration documented in [.env.example](../.env.example).
-- **Open:** a clean-clone `docker compose up -d --build` with `docker compose ps` and image tags saved, because Docker was not available on the development machine.
+- All three images build and the stack starts in GitHub Actions ([Compose validation](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214219)). **Open:** saved `docker compose ps` and image-tag output and a container-restart persistence check, because Docker is not installed on the development machine.
 
-## Module 3: Integration (mostly done)
+## Module 3: Integration (passing in CI; gate proof open)
 - Angular authenticates through PHP sessions, saves each assessment and shows history and detail views.
 - Verified locally against live PHP and Flask: [22 API checks](evidence/e_php_flask_api_check.txt) and two Playwright browser tests, with a [screenshot](evidence/e_ui_saved_screening_detail.png).
-- [Integration E2E workflow](../.github/workflows/integration-e2e.yml) is written; Pages deployment depends on it.
-- **Open:** a green GitHub run, and a forced failure showing that deployment is skipped.
+- [Integration E2E](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214296) is green on GitHub for the full Compose stack. Pages deployment depends on it.
+- **Open:** a forced failure on a test branch showing that deployment is skipped, and saving the run's evidence artifact.
 
 ## Module 4: AWS (open)
 EC2 specification, security group, Docker deployment, external-network test and latency measurements need an AWS account. Nothing here has been measured, and no figures are claimed.

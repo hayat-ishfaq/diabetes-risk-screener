@@ -216,7 +216,7 @@ Deployment artifacts:
 | [Integration E2E](.github/workflows/integration-e2e.yml) | any service, `compose.yaml`, `e2e/**` | full Compose stack, API checks, Playwright, ML-down failure case |
 | [Pages](.github/workflows/pages.yml) | after Integration E2E succeeds on `main` | static site deployment (no PHP API; sign-in needs the Compose stack) |
 
-Run the stack checks yourself: `python e2e/api_check.py http://127.0.0.1:8081`, then `cd e2e && npm install && npx playwright install chromium && npx playwright test`. Local verification output: [API checks](docs/evidence/e_php_flask_api_check.txt) and a [browser screenshot](docs/evidence/e_ui_saved_screening_detail.png). Green GitHub run links will be added after the first push.
+Run the stack checks yourself: `python e2e/api_check.py http://127.0.0.1:8081`, then `cd e2e && npm install && npx playwright install chromium && npx playwright test`. Local verification output: [API checks](docs/evidence/e_php_flask_api_check.txt) and a [browser screenshot](docs/evidence/e_ui_saved_screening_detail.png). Green runs for commit bcebb61: [PHP](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214223), [Angular](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214225), [model](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214488), [Compose](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214219) and [Integration E2E](https://github.com/hayat-ishfaq/diabetes-risk-screener/actions/runs/50680214296).
 
 ### Repository layout
 
