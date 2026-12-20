@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { PredictionService, PredictionResponse, HealthResponse } from './prediction.service';
 import { FEATURE_SCHEMA, FEATURE_GROUPS, FeatureMetadata, SAMPLE_PATIENT_PAYLOAD, BORDERLINE_PATIENT_PAYLOAD } from './feature-schema';
 
@@ -148,7 +148,7 @@ export class App implements OnInit {
   }
 
   private initForm(): void {
-    const groupConfig: Record<string, any> = {};
+    const groupConfig: Record<string, [string | number, ValidatorFn[]]> = {};
 
     for (const f of this.featureSchema) {
       const validators = [];
@@ -212,7 +212,7 @@ export class App implements OnInit {
   }
 
   resetForm(): void {
-    const defaults: Record<string, any> = {};
+    const defaults: Record<string, string | number> = {};
     for (const f of this.featureSchema) {
       defaults[f.name] = f.defaultValue;
     }
