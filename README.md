@@ -218,6 +218,22 @@ Deployment artifacts:
 
 Run the stack checks yourself: `python e2e/api_check.py http://127.0.0.1:8081`, then `cd e2e && npm install && npx playwright install chromium && npx playwright test`. Local verification output: [API checks](docs/evidence/e_php_flask_api_check.txt) and a [browser screenshot](docs/evidence/e_ui_saved_screening_detail.png). Green GitHub run links will be added after the first push.
 
+### Repository layout
+
+```text
+.github/workflows/  backend-ci, frontend-ci, ml-ci, ci (Compose), integration-e2e, pages
+ansible/            inventory.ini, install_monitoring.yml (container monitoring)
+backend-php/        PHP API: src/, public/index.php, tests/, Dockerfile
+dataset/            diabetes_dataset.csv, prepare.py (deterministic split), data dictionary
+docs/               module reports, verification report, evidence/ (logs, screenshots)
+e2e/                api_check.py and Playwright browser tests
+frontend/           Angular app, nginx.conf, Dockerfile
+ml-service/         Flask API, model bundle, export_bundle.py, pytest suites, Dockerfile
+notebooks/          DevOps_updated.ipynb (research experiments)
+paper/              IEEE Access manuscript source and template assets
+compose.yaml  .env.example  TODO.md
+```
+
 ### Troubleshooting
 
 * **Port 8081 in use:** set `WEB_PORT` in `.env`.
