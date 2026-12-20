@@ -76,6 +76,15 @@ final class ApiTest extends TestCase
         self::assertSame([], $this->call('GET /screenings'));
     }
 
+    public function testInconsistentModelDecisionIsRejected(): void
+    {
+        $this->call('POST /register', self::USER);
+        // Simulate an upstream response whose decision disagrees with its probability.
+        $this->fixture['expected']['prediction'] = 1;
+        $this->denied(502, 'POST /predict', $this->fixture['input']);
+        self::assertSame([], $this->call('GET /screenings'));
+    }
+
     public function testModelFailureDoesNotSave(): void
     {
         $this->call('POST /register', self::USER);
